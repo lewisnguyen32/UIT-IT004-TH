@@ -1,0 +1,33 @@
+# Lịch sử ôn tập CSDL
+
+## Mốc hiện tại
+
+Cập nhật ngày **25/11/2026** theo xác nhận của người học. Đang luyện **đề 101** trong nhóm đề 1xx. **Đã học tới câu 2.2. Câu 2.3 (trigger) đã thử viết và chạy, còn cần ôn thêm.** Chưa gửi bài làm các câu 3.x.
+
+| Câu đề 101 | Tiến độ và điểm cần nhớ |
+|---|---|
+| 1 | Đã gửi và được rà soát phần tạo 6 bảng, 6 khóa chính và 5 khóa ngoại. Khóa chính ghép của `CHITIETTTDV` đúng. Bản đã rà thiếu `CUDAN.DiaChi NVARCHAR(100)`. Đề yêu cầu database tên `QLPT`, còn môi trường luyện hiện dùng schema `QLPT` trong `master`. |
+| 2.1 | Đã gửi `CHECK (DienTich BETWEEN 10 AND 50)` và được xác nhận đúng. `BETWEEN` lấy cả hai cận. |
+| 2.2 | Đã gửi `CHECK (TinhTrangTT IN (...))`. Logic đúng. Đã ôn tiền tố `N` cho chuỗi Unicode và cách thêm `IS NOT NULL` nếu cột phải có giá trị. Chưa xác nhận đã áp dụng hai `CHECK` trên SQL Server. |
+| 2.3 | Đã xem ví dụ, gửi trigger và chạy script. Đã đọc lại định nghĩa trên SQL Server. Trigger đang bật với sự kiện `AFTER INSERT`, dùng `inserted`, nối `DICHVU`, kiểm tra thành tiền và `THROW 50001, N'...', 1`. Câu này vẫn cần ôn. |
+| 3.1–3.5 | Có tài liệu và dữ liệu mẫu để luyện. Chưa có bài làm gửi chấm. |
+
+## Lịch sử và tài liệu
+
+1. Tổng hợp SQL Server từ các slide Lab02, Lab03, Lab03-PhepChia và Lab04. Lập [bảng tra 6 đề](<Phan tich 6 de CSDL.pdf>) cho các mã 101, 102, 201, 202, 301 và 302.
+2. Tạo 9 bài theo từng câu từ 1 đến 3.5. Bản học hiện hành là [thư mục Markdown](<CSDL - Luyen de 101-102 - Markdown/>). Mỗi bài có ví dụ riêng, câu hỏi nguyên văn của đề 101 và 102 cùng khối SQL để làm bài. Các ví dụ phù hợp có tối đa 3 cách trên cùng dữ liệu mẫu. [Bài trigger](<CSDL - Luyen de 101-102 - Markdown/04_Trigger_INSERT_UPDATE.md>) là điểm tiếp tục.
+3. Đã hỏi về `ALL`. Với tập so sánh có dòng và không chứa `NULL`, `<= ALL` tương ứng `<= MIN`. Dấu `=` giúp giữ các nhóm đồng hạng nhỏ nhất. Nội dung này nằm ở [bài 3.5](<CSDL - Luyen de 101-102 - Markdown/09_Cuc_Tri_va_Tong_Tien.md>).
+4. Khi làm câu 2.3, đã hỏi về căn `OR` dưới `WHERE`, toán tử `<>` và `!=`, ý nghĩa ba tham số của `THROW`, cách sửa trigger bằng `ALTER TRIGGER` và phạm vi của trigger. Trigger DML thuộc schema của bảng. `ON ... AFTER INSERT` xác định bảng và sự kiện kích hoạt.
+
+Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề là `2024_2025_HK1_DE THI THUC HANH.pdf`. Đề 101 ở trang PDF 1–2 và đề 102 ở trang PDF 3–4. Các slide gồm `Lab02-CSDL.pptx`, `Lab03-CSDL.pptx`, `Lab03-PhepChia.pptx` và `Lab04-CSDL.pptx`.
+
+## Môi trường thực hành đã ghi nhận
+
+- SQL Server local, dùng DBeaver. Các bảng luyện nằm ở `master.QLPT`. Codex đã kết nối bằng Windows Authentication qua `sqlcmd -S lpc:. -E -C -d master`.
+- Dữ liệu mẫu đã được thêm và kiểm tra theo điều kiện câu 2 của đề 101 và 102. Có 7 phòng, 5 cư dân, 6 dịch vụ, 10 hợp đồng, 12 phiếu và 36 chi tiết. Có phiếu tháng 11 và 12/2024 cho `HD002`, hợp đồng không có phiếu và cư dân đồng hạng về số hợp đồng.
+- Trigger được thấy lần gần nhất là `QLPT.TR_CHITIETTTDV_KiemTraThanhTien` trên bảng `QLPT.CHITIETTTDV` trong `master`. Định nghĩa đọc được dùng `AFTER INSERT` và thông báo `N'...'`. Đây là trạng thái tại lần kiểm tra, nên đối chiếu lại nếu cần dùng trạng thái hiện tại.
+
+## Điểm tiếp tục
+
+Ôn câu 2.3 bằng cách tự giải thích đường đi từ `INSERT` qua `inserted`, nối `DICHVU` để lấy đơn giá, rồi tìm dòng sai bằng `IF EXISTS` và báo lỗi bằng `THROW`. Khi đã nắm đề 101, thử đổi sang `AFTER UPDATE` cho đề 102 và giải thích vì sao vẫn đọc `inserted`.
+
