@@ -37,6 +37,13 @@ Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề 
 
 - Cùng ngày, người học hỏi về `SELECT 1` và `SELECT *` trong `NOT EXISTS`. Đã giải thích cả hai dạng cho cùng kết quả ở hai truy vấn con của bài này vì `NOT EXISTS` chỉ kiểm tra sự tồn tại của dòng thỏa điều kiện. Khi chạy riêng, `SELECT 1` trả hằng số `1` cho mỗi dòng, còn `SELECT *` trả các cột. Chưa có xác nhận của người học.
 
+## Rà soát Lab 4
+
+- **02/12/2026, kiểm tra độc lập trước khi nộp.** Đã rà phần III câu 1–18 của Quản lý giáo vụ và sáu đề 101, 102, 201, 202, 301, 302 trong `lab4`. Đã đối chiếu cách trình bày và cú pháp với đề gốc và slide Lab 01–04. Hai `NOT EXISTS` cho phép chia, `ALL`, `COUNT(DISTINCT ...)` và `TOP 1 WITH TIES` đều có trong tài liệu đã kiểm tra.
+- Đã kiểm tra 48 truy vấn trên SQLite sau khi chuyển cú pháp và thử 10 ca có dữ liệu. Đã kiểm tra thứ tự lọc và tìm cực tiểu ở câu 3.5 đề 201 và 202, cùng trường hợp số đếm bằng 0 ở câu 3.4 đề 301 và 302. SQL Server local chưa kết nối được. Đây là kết quả rà soát bài. Người học chưa xác nhận đã học các câu này.
+- **02/12/2026, chỉnh Lab 4 theo yêu cầu.** Đã thay `ISNULL` ở câu 3.4 đề 301 và 302 bằng điều kiện kiểm tra `NULL` và chuỗi rỗng. Sáu đề dùng `CREATE TABLE` để tạo bảng trong database đang chọn và bỏ câu 2.3. File Giáo vụ chỉ chứa truy vấn Phần III, với nhãn từ `-- 1` đến `-- 18`. Khi cần chạy file này, dùng database đã có bảng Giáo vụ.
+- Đã thử lại hai câu 3.4 với số BHYT `NULL`, chuỗi rỗng và số đếm bằng 0 trên SQLite. Đã thử 18 truy vấn Giáo vụ trên SQLite với lược đồ mẫu, sau đó đối chiếu nội dung các lệnh truy vấn khi gỡ phần tạo bảng và đổi cách đánh số. Chưa chạy trực tiếp trên SQL Server. Mốc học do người học xác nhận vẫn là câu 2.2 đề 101.
+
 ## Môi trường thực hành đã ghi nhận
 
 - SQL Server local, dùng DBeaver. Các bảng luyện nằm ở `master.QLPT`. Codex đã kết nối bằng Windows Authentication qua `sqlcmd -S lpc:. -E -C -d master`.
