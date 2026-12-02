@@ -18,7 +18,7 @@ Tài liệu ôn thực hành **IT004 – Cơ sở dữ liệu** tại Trường 
 | 1 | [Tạo database, bảng, khóa chính và khóa ngoại](./CSDL%20-%20Luyen%20de%20101-102%20-%20Markdown/01_Tao_CSDL_PK_FK.md) |
 | 2.1 | [Ràng buộc khoảng giá trị với `CHECK`](./CSDL%20-%20Luyen%20de%20101-102%20-%20Markdown/02_CHECK_Khoang.md) |
 | 2.2 | [Ràng buộc danh sách giá trị với `CHECK`](./CSDL%20-%20Luyen%20de%20101-102%20-%20Markdown/03_CHECK_Danh_Sach.md) |
-| 2.3 | [Trigger `INSERT` và `UPDATE`](./CSDL%20-%20Luyen%20de%20101-102%20-%20Markdown/04_Trigger_INSERT_UPDATE.md) |
+| 2.3 | [Trigger `INSERT` và `UPDATE` theo Lab 05](./CSDL%20-%20Luyen%20de%20101-102%20-%20Markdown/04_Trigger_INSERT_UPDATE.md) |
 | 3.1 | [Nối bảng, lọc và xử lý ngày tháng](./CSDL%20-%20Luyen%20de%20101-102%20-%20Markdown/05_JOIN_va_loc.md) |
 | 3.2 | [Phép toán tập hợp và `NOT EXISTS`](./CSDL%20-%20Luyen%20de%20101-102%20-%20Markdown/06_Phep_Giao_va_NOT_EXISTS.md) |
 | 3.3 | [Phép chia cho truy vấn “tất cả”](./CSDL%20-%20Luyen%20de%20101-102%20-%20Markdown/07_Phep_Chia.md) |
@@ -32,5 +32,5 @@ Tài liệu ôn thực hành **IT004 – Cơ sở dữ liệu** tại Trường 
 
 ## Nguồn tham khảo
 
-Đề thi thực hành môn Cơ sở dữ liệu, học kỳ 1 năm học 2024–2025, cùng các slide Lab 02, Lab 03, Lab 03 – Phép chia và Lab 04 của Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.
+Đề thi thực hành môn Cơ sở dữ liệu, học kỳ 1 năm học 2024–2025, cùng các slide Lab 02, Lab 03, Lab 03 – Phép chia, Lab 04 và [Lab 05 – Trigger](./tmp/Lab05-CSDL.pptx) của Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.
 

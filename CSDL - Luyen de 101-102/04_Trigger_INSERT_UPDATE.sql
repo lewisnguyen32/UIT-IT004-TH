@@ -1,47 +1,49 @@
 ﻿-- CSDL thực hành · Câu 2.3 · Trigger kiểm tra dữ liệu qua hai bảng
--- Nguồn bài tập: 2024_2025_HK1_DE THI THUC HANH.pdf
--- Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5.
--- Ví dụ trigger nằm trong chú thích. Các câu lệnh tạo trigger cần batch riêng.
+-- Nguồn cú pháp: ../tmp/Lab05-CSDL.pptx, slide 4–16
+-- Ví dụ nằm trong chú thích để có thể chọn và chạy riêng từng batch.
 
 /*
-Khi công thức cần dữ liệu ở bảng khác
+Cú pháp Lab 05
 
-CHECK thông thường dùng biểu thức kiểm tra dòng trong một bảng. Câu 2.3
-yêu cầu trigger vì cần lấy đơn giá ở bảng được tham chiếu.
-
-1. Đặt trigger trên bảng phát sinh thao tác. CREATE TRIGGER phải bắt đầu
-   một batch. Chạy USE QLPT và GO trước khi chạy đoạn tạo trigger.
-2. AFTER INSERT chạy sau khi thêm. AFTER UPDATE chạy sau khi sửa.
-   inserted chứa các dòng mới ở cả hai thao tác. deleted chứa các dòng cũ
-   nếu UPDATE. Chỉ kiểm tra công thức ở giá trị mới thì đọc inserted.
-3. Trigger chạy một lần cho mỗi lệnh, kể cả khi lệnh tác động nhiều dòng.
-   Nối toàn bộ inserted với bảng tra cứu. IF EXISTS tìm bất kỳ dòng nào sai,
-   rồi THROW để từ chối lệnh. Đừng gán một dòng bất kỳ từ inserted vào biến.
-4. So sánh kết quả ở cùng kiểu với cột lưu. Nếu kết hợp FLOAT và MONEY,
-   có thể CONVERT kết quả nhân về MONEY trước khi so sánh. Nếu cột tham gia
-   phép tính được phép NULL, xác định cách xử lý NULL để tránh bỏ sót dòng.
-5. Với ràng buộc kiểm tra, dữ liệu đúng được giữ nguyên và dữ liệu sai bị
-   từ chối. Khi thử, xem cả thông báo lỗi lẫn dữ liệu sau thao tác.
-
-Ví dụ mẫu về đăng ký lớp. Nếu muốn chạy, dùng một CSDL luyện tập và bỏ
-chú thích ở đoạn tạo bảng và đoạn tạo trigger. Chạy theo thứ tự bên dưới.
+- CREATE TRIGGER schema.TenTrigger ON schema.TenBang
+  AFTER hoặc FOR, theo sau là INSERT, UPDATE hoặc DELETE.
+- AFTER và FOR có cùng ý nghĩa. Có thể liệt kê nhiều sự kiện cùng bảng.
+- INSERT dùng inserted, DELETE dùng deleted, UPDATE có cả giá trị mới
+  ở inserted và giá trị cũ ở deleted. Các bảng ảo có thể có nhiều dòng.
+- IF EXISTS kiểm tra có bất kỳ dòng vi phạm. Với ràng buộc phải tồn tại
+  một dòng liên quan, dùng NOT EXISTS theo từng dòng. Biến vô hướng lấy
+  từ inserted chỉ giữ một bộ giá trị.
+- RAISERROR(N'Thông báo', 16, 1) báo lỗi. ROLLBACK TRANSACTION hoàn tác
+  giao dịch hiện tại. RETURN thoát khỏi trigger. PRINT dùng để quan sát.
+- CREATE TRIGGER và ALTER TRIGGER cần batch riêng. Trong SSMS có thể dùng
+  GO. Trong DBeaver, chọn và chạy cả định nghĩa trigger như một câu lệnh.
+- Câu 2.3 đề 101 kiểm tra thêm chi tiết. Đề 102 kiểm tra sửa chi tiết.
+  Cả hai lấy giá trị mới từ inserted. Xem bảng tầm ảnh hưởng ở bản Markdown.
+- Kiểm tra ThanhTien cùng kiểu MONEY với kết quả nhân đã CONVERT. Xét NULL
+  riêng khi các cột bắt buộc có giá trị.
+- Bản ôn trước dùng THROW. Lab 05 minh họa bộ ba lệnh ở ví dụ dưới.
 */
 
+-- Chuẩn bị bảng và dữ liệu mẫu trong database luyện tập.
 -- CREATE TABLE dbo.LOP_DEMO (
 --     MaLop INT PRIMARY KEY,
 --     SiSoToiDa INT NOT NULL
 -- );
+--
 -- CREATE TABLE dbo.DANGKY_DEMO (
 --     MaDK INT PRIMARY KEY,
 --     MaLop INT NOT NULL REFERENCES dbo.LOP_DEMO(MaLop),
 --     SoCho INT NOT NULL
 -- );
--- INSERT INTO dbo.LOP_DEMO VALUES (1, 30), (2, 24);
--- INSERT INTO dbo.DANGKY_DEMO VALUES (1, 1, 20), (2, 2, 15);
+--
+-- INSERT INTO dbo.LOP_DEMO (MaLop, SiSoToiDa) VALUES (1, 30), (2, 24);
+-- INSERT INTO dbo.DANGKY_DEMO (MaDK, MaLop, SoCho) VALUES (1, 1, 20), (2, 2, 15);
 -- GO
+
+-- Cách 1. Chạy khối CREATE TRIGGER này cùng một batch.
 -- CREATE TRIGGER dbo.TR_DangKyDemo_GioiHan
 -- ON dbo.DANGKY_DEMO
--- AFTER UPDATE
+-- AFTER INSERT, UPDATE
 -- AS
 -- BEGIN
 --     SET NOCOUNT ON;
@@ -53,23 +55,54 @@ chú thích ở đoạn tạo bảng và đoạn tạo trigger. Chạy theo th�
 --         WHERE i.SoCho > l.SiSoToiDa
 --     )
 --     BEGIN
---         THROW 50001, N'Số chỗ vượt giới hạn của lớp.', 1;
+--         RAISERROR(N'Số chỗ vượt giới hạn của lớp.', 16, 1);
+--         ROLLBACK TRANSACTION;
+--         RETURN;
 --     END;
 -- END;
 -- GO
+
+-- Cách 2. Chạy khối ALTER TRIGGER để thay định nghĩa của cách 1.
+-- ALTER TRIGGER dbo.TR_DangKyDemo_GioiHan
+-- ON dbo.DANGKY_DEMO
+-- FOR INSERT, UPDATE
+-- AS
+-- BEGIN
+--     SET NOCOUNT ON;
+--
+--     IF EXISTS (
+--         SELECT 1
+--         FROM inserted AS i
+--         WHERE EXISTS (
+--             SELECT 1
+--             FROM dbo.LOP_DEMO AS l
+--             WHERE l.MaLop = i.MaLop
+--               AND i.SoCho > l.SiSoToiDa
+--         )
+--     )
+--     BEGIN
+--         RAISERROR(N'Số chỗ vượt giới hạn của lớp.', 16, 1);
+--         ROLLBACK TRANSACTION;
+--         RETURN;
+--     END;
+-- END;
+-- GO
+
+-- Chạy từng lệnh thử riêng. Lệnh gặp vi phạm bị hoàn tác và dừng batch.
 -- UPDATE dbo.DANGKY_DEMO SET SoCho = 30 WHERE MaDK = 1;  -- Hợp lệ.
--- UPDATE dbo.DANGKY_DEMO SET SoCho = 25;  -- Dòng thuộc lớp 2 sai, cả lệnh bị từ chối.
--- SELECT MaDK, MaLop, SoCho FROM dbo.DANGKY_DEMO;
+-- UPDATE dbo.DANGKY_DEMO SET SoCho = 25;  -- Lớp 2 vi phạm, cả lệnh bị hủy.
+-- INSERT INTO dbo.DANGKY_DEMO (MaDK, MaLop, SoCho) VALUES (3, 2, 25);  -- Vi phạm.
+-- INSERT INTO dbo.DANGKY_DEMO (MaDK, MaLop, SoCho) VALUES (3, 2, 24);  -- Hợp lệ.
+-- SELECT MaDK, MaLop, SoCho FROM dbo.DANGKY_DEMO ORDER BY MaDK;
+-- DROP TRIGGER dbo.TR_DangKyDemo_GioiHan;  -- Xóa trigger mẫu khi cần.
 
 /*
 Tự kiểm trước khi gửi
 
-- Đề 101 thử thêm một dòng đúng, một dòng sai, rồi thêm hai dòng trong một
-  câu lệnh với chỉ một dòng sai. Kiểm tra cả lệnh cuối bị từ chối.
-- Đề 102 thử sửa dữ liệu đúng thành sai, rồi sửa thành một bộ giá trị
-  mới thỏa công thức. Kiểm tra bằng SELECT sau mỗi lệnh.
-- Viết rõ cột nào là số lượng/chỉ số, cột nào là đơn giá và cột nào là
-  thành tiền. Gom phần CREATE TRIGGER của từng đề vào batch riêng.
+- Đề 101 thử thêm một dòng đúng, một dòng sai, rồi thêm nhiều dòng với
+  ít nhất một dòng sai. Kiểm tra toàn bộ lệnh vi phạm bị hủy.
+- Đề 102 thử sửa thành sai, sau đó sửa thành bộ giá trị mới hợp lệ.
+- Chạy SELECT ở batch riêng sau lệnh thử vi phạm.
 */
 
 -- -----------------------------------------------------------------------------

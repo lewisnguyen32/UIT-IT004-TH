@@ -21,6 +21,22 @@ Cập nhật ngày **25/11/2026** theo xác nhận của người học. Đang l
 
 Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề là `2024_2025_HK1_DE THI THUC HANH.pdf`. Đề 101 ở trang PDF 1–2 và đề 102 ở trang PDF 3–4. Các slide gồm `Lab02-CSDL.pptx`, `Lab03-CSDL.pptx`, `Lab03-PhepChia.pptx` và `Lab04-CSDL.pptx`.
 
+- **02/12/2026, cập nhật tài liệu câu 2.3 đề 101 và 102.** Đã thêm nguồn Lab 05 và chuyển ví dụ chính sang `RAISERROR`, `ROLLBACK TRANSACTION`, `RETURN`. Khi ôn tiếp, so sánh `AFTER` với `FOR` và thử câu lệnh làm sai một dòng trong nhiều dòng. Mốc người học xác nhận vẫn là câu 2.2.
+
+## Đề 1 về cho thuê thiết bị trong ảnh
+
+- **25/11/2026, câu f.** Đã soạn lời giải bằng đại số quan hệ mở rộng và SQL theo yêu cầu. Đếm báo cáo sự cố theo `MaTB` qua mọi chi tiết thuê trong lịch sử. Sau đó lọc `NgayNhan` trong năm 2026 và đếm đúng 3 `MaTB` khác nhau đủ điều kiện cho mỗi `MaKHNhan`. Đã kiểm tra logic bằng dữ liệu giả lập trên SQLite. Lần thử kết nối SQL Server local bị hết thời gian nên chưa xác minh trên SQL Server.
+- Theo yêu cầu của người học, đã viết lại SQL câu f bằng truy vấn con `IN` thay cho CTE. Đã thử bản viết lại với dữ liệu giả lập trên SQLite.
+- Chưa có bài tự làm hoặc xác nhận đã nắm. Khi ôn lại câu f, tự phân biệt phạm vi đếm và giải thích vì sao nhận lặp cùng một thiết bị chỉ tính một lần.
+
+## Bài truy vấn quyết toán thuế
+
+- **02/12/2026, chưa xác định mã đề và số câu.** Người học gửi truy vấn lọc hồ sơ quyết toán năm 2025 có trạng thái chưa hoàn thành và hỏi về cú pháp. Đã rà bằng cách đọc SQL. Cấu trúc hai `NOT EXISTS` và các điều kiện nối qua `MaQT`, `MaLTN` phù hợp với yêu cầu có đủ mọi loại thu nhập chịu thuế. Cần sửa `NOT EXITST`, `NO EXISTS` và viết chuỗi Unicode thành `N'Chưa hoàn thành'` với dấu nháy thẳng. Chưa có đề gốc để đối chiếu và chưa chạy trên SQL Server.
+- Khi ôn lại, thử diễn giải `NOT EXISTS` tầng trong là tìm một loại thu nhập còn thiếu, rồi dùng tầng ngoài để giữ hồ sơ không thiếu loại nào. Người học chưa xác nhận đã nắm.
+- Cùng ngày, theo yêu cầu của người học đã viết lại bằng `COUNT`. So sánh `COUNT(DISTINCT TN.MaLTN)` của các loại chịu thuế trong từng `MaQT` với `COUNT(*)` của danh mục loại chịu thuế, giả sử `MaLTN` là khóa của danh mục. Đã thử logic trên SQLite với dữ liệu giả lập, gồm thu nhập trùng loại, loại không chịu thuế, hồ sơ thiếu loại, bộ lọc năm và trạng thái, cùng danh mục chịu thuế rỗng. Chưa xác minh trên SQL Server. Khi ôn tiếp, tự giải thích vì sao cần `DISTINCT` ở vế đếm theo hồ sơ.
+
+- Cùng ngày, người học hỏi về `SELECT 1` và `SELECT *` trong `NOT EXISTS`. Đã giải thích cả hai dạng cho cùng kết quả ở hai truy vấn con của bài này vì `NOT EXISTS` chỉ kiểm tra sự tồn tại của dòng thỏa điều kiện. Khi chạy riêng, `SELECT 1` trả hằng số `1` cho mỗi dòng, còn `SELECT *` trả các cột. Chưa có xác nhận của người học.
+
 ## Môi trường thực hành đã ghi nhận
 
 - SQL Server local, dùng DBeaver. Các bảng luyện nằm ở `master.QLPT`. Codex đã kết nối bằng Windows Authentication qua `sqlcmd -S lpc:. -E -C -d master`.
@@ -29,5 +45,5 @@ Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề 
 
 ## Điểm tiếp tục
 
-Ôn câu 2.3 bằng cách tự giải thích đường đi từ `INSERT` qua `inserted`, nối `DICHVU` để lấy đơn giá, rồi tìm dòng sai bằng `IF EXISTS` và báo lỗi bằng `THROW`. Khi đã nắm đề 101, thử đổi sang `AFTER UPDATE` cho đề 102 và giải thích vì sao vẫn đọc `inserted`.
+Ôn câu 2.3 bằng cách tự giải thích đường đi từ `INSERT` qua `inserted`, nối `DICHVU` để lấy đơn giá, rồi tìm dòng sai bằng `IF EXISTS`. Luyện xử lý vi phạm theo Lab 05 bằng `RAISERROR`, `ROLLBACK TRANSACTION` và `RETURN`. Khi đã nắm đề 101, thử đổi sang `AFTER UPDATE` cho đề 102 và giải thích vì sao vẫn đọc `inserted`.
 
