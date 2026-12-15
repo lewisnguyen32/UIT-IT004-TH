@@ -37,12 +37,20 @@ Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề 
 
 - Cùng ngày, người học hỏi về `SELECT 1` và `SELECT *` trong `NOT EXISTS`. Đã giải thích cả hai dạng cho cùng kết quả ở hai truy vấn con của bài này vì `NOT EXISTS` chỉ kiểm tra sự tồn tại của dòng thỏa điều kiện. Khi chạy riêng, `SELECT 1` trả hằng số `1` cho mỗi dòng, còn `SELECT *` trả các cột. Chưa có xác nhận của người học.
 
+## Đối chiếu truy vấn thực hành và cuối kỳ
+
+- **15/12/2026.** Đã đọc Đề 1 và Đề 2 trong ba PDF cuối kỳ HK1 năm 2023–2024, 2024–2025 và 2025–2026. Phần SQL đều có a–f, tổng 6 điểm. Câu a–b tương ứng dạng nối bảng và lọc ở câu 3.1 đề thực hành 101/102, có thêm `ORDER BY` ở câu a. Câu c–e lần lượt gần với câu 3.2, 3.4 và 3.3. Câu f kết hợp điều kiện theo lược đồ, có dạng cực trị như câu 3.5 hoặc tính số vé đã đặt và so với sức chứa.
+- Bài quyết toán thuế đã hỏi ngày 02/12 khớp **Đề 2 HK1 2025–2026, mục 1.2(e)**. Đề yêu cầu trả `MSTCN`, `HoTen` cho người nộp thuế chưa hoàn thành quyết toán năm 2025 và có thu nhập thuộc tất cả loại chịu thuế. Khi ôn tiếp, thử câu a–b theo mẫu 3.1 rồi làm lại câu e, chú ý cột đầu ra và phạm vi theo `MaQT`. Đây là đối chiếu đề bằng cách đọc. Chưa có bài làm mới, chưa chạy SQL trong phiên này và người học chưa xác nhận mốc mới.
+- Cùng ngày, theo câu hỏi tiếp theo, đã gom thành bảy dạng để ôn phần SQL cuối kỳ: truy vấn cơ bản (a–b), phép trừ và phép giao (c), thống kê theo nhóm (d), phép chia (e), cực trị và so sánh kết quả thống kê với ngưỡng (f). Khi luyện câu f, phân biệt tìm cực trị theo từng nhóm, so lượng đặt với sức chứa và kết hợp cực trị với điều kiện về lần đóng tiền đầu tiên. Đây là danh sách ôn đã giải thích, chưa có bài tự làm mới hoặc xác nhận đã nắm.
+
 ## Rà soát Lab 4
 
 - **02/12/2026, kiểm tra độc lập trước khi nộp.** Đã rà phần III câu 1–18 của Quản lý giáo vụ và sáu đề 101, 102, 201, 202, 301, 302 trong `lab4`. Đã đối chiếu cách trình bày và cú pháp với đề gốc và slide Lab 01–04. Hai `NOT EXISTS` cho phép chia, `ALL`, `COUNT(DISTINCT ...)` và `TOP 1 WITH TIES` đều có trong tài liệu đã kiểm tra.
 - Đã kiểm tra 48 truy vấn trên SQLite sau khi chuyển cú pháp và thử 10 ca có dữ liệu. Đã kiểm tra thứ tự lọc và tìm cực tiểu ở câu 3.5 đề 201 và 202, cùng trường hợp số đếm bằng 0 ở câu 3.4 đề 301 và 302. SQL Server local chưa kết nối được. Đây là kết quả rà soát bài. Người học chưa xác nhận đã học các câu này.
-- **02/12/2026, chỉnh Lab 4 theo yêu cầu.** Đã thay `ISNULL` ở câu 3.4 đề 301 và 302 bằng điều kiện kiểm tra `NULL` và chuỗi rỗng. Sáu đề dùng `CREATE TABLE` để tạo bảng trong database đang chọn và bỏ câu 2.3. File Giáo vụ chỉ chứa truy vấn Phần III, với nhãn từ `-- 1` đến `-- 18`. Khi cần chạy file này, dùng database đã có bảng Giáo vụ.
+- **02/12/2026, chỉnh Lab 4 theo yêu cầu.** Đã thay `ISNULL` ở câu 3.4 đề 301 và 302 bằng điều kiện kiểm tra `NULL` và chuỗi rỗng. Đã thêm `CREATE DATABASE QLPT` cho đề 101, 102, 201, 202 và `CREATE DATABASE QLKB` cho đề 301, 302. Sáu đề bỏ câu 2.3. Khi chạy, thực thi lệnh tạo database riêng rồi chọn database tương ứng trước khi chạy phần tạo bảng. File Giáo vụ chỉ chứa 18 truy vấn Phần III, đánh số từ 1 đến 18, và chạy trên database đã có bảng Giáo vụ.
 - Đã thử lại hai câu 3.4 với số BHYT `NULL`, chuỗi rỗng và số đếm bằng 0 trên SQLite. Đã thử 18 truy vấn Giáo vụ trên SQLite với lược đồ mẫu, sau đó đối chiếu nội dung các lệnh truy vấn khi gỡ phần tạo bảng và đổi cách đánh số. Chưa chạy trực tiếp trên SQL Server. Mốc học do người học xác nhận vẫn là câu 2.2 đề 101.
+
+- **02/12/2026, kiểm tra lần cuối trước khi nộp Lab 4.** Đã đổi tên sáu file đề theo MSSV được cung cấp và kiểm tra đủ bảy file. Đối chiếu trực tiếp trong file cho thấy Giáo vụ đủ câu 1–18, sáu đề đủ câu 1, 2.1, 2.2 và 3.1–3.5, với đúng tên database. Mốc học do người học xác nhận được theo dõi riêng ở đầu file.
 
 ## Môi trường thực hành đã ghi nhận
 
