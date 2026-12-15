@@ -1,147 +1,77 @@
-# CSDL thực hành · Câu 2.3 · Trigger kiểm tra dữ liệu qua hai bảng
+# CSDL thực hành · Câu 2.3 · Trigger tính thành tiền dịch vụ
 
-Nguồn bài tập · 2024_2025_HK1_DE THI THUC HANH.pdf
+Nguồn bài tập · [Đề thi thực hành HK1 2024–2025](../tmp/2024_2025_HK1_DE%20THI%20THUC%20HANH.pdf), trang 1–4.
 
-Cú pháp theo [Lab 05 – Trigger](../tmp/Lab05-CSDL.pptx), slide 4–16. Chọn database luyện tập trong SSMS hoặc DBeaver và chạy mỗi khối tạo hoặc sửa trigger như một batch riêng. Trong SSMS, dùng `GO` để tách batch. Trong DBeaver, có thể bôi đen và chạy cả khối từ `CREATE TRIGGER` hoặc `ALTER TRIGGER` đến `END;` cuối.
+Áp dụng **Cách 2 – Cảnh báo và tự động cập nhật** theo hướng dẫn của cô Trương Minh Châu ở slide 6–7 và 20. `ThanhTien` là cột có thể tính lại từ `ChiSoDV × DonGia`. Khi phát hiện giá trị chưa đúng, trigger in cảnh báo và cập nhật lại `ThanhTien`. [Lý thuyết Lab 05](../Lab/Lab05/LyThuyet_Trigger.md) · [Slide của cô](../Lab/Lab05/Lab05-CSDL-CachXuLyTrigger.pptx)
 
-## Khi công thức cần dữ liệu ở bảng khác
+## 1. Đọc ràng buộc và lập bảng tầm ảnh hưởng
 
-`CHECK` kiểm tra điều kiện trên một dòng. Câu 2.3 cần đối chiếu chỉ số và thành tiền trong bảng chi tiết với đơn giá trong bảng dịch vụ, nên dùng trigger DML.
-
-| Thành phần | Vai trò |
-| --- | --- |
-| `CREATE TRIGGER schema.TenTrigger` | Tạo trigger trong schema của bảng gắn trigger. |
-| `ON schema.TenBang` | Chọn bảng được theo dõi. |
-| `AFTER INSERT` hoặc `FOR INSERT` | Hai cách viết cùng ý nghĩa trong SQL Server. Trigger chạy sau khi lệnh thêm đã thực hiện và trước khi giao dịch chốt. |
-| `AFTER INSERT, UPDATE` | Tổ hợp hai sự kiện của cùng bảng. SQL Server hỗ trợ thêm sự kiện `DELETE`. |
-| `AS BEGIN ... END` | Phần thân kiểm tra, chạy một lần cho mỗi câu lệnh và có thể nhận nhiều dòng. |
-
-Hai bảng ảo có cùng cột với bảng gắn trigger.
-
-| Lệnh | `inserted` | `deleted` |
-| --- | --- | --- |
-| `INSERT` | Giá trị của các dòng vừa thêm | Rỗng |
-| `UPDATE` | Giá trị mới của các dòng vừa sửa | Giá trị cũ của các dòng vừa sửa |
-| `DELETE` | Rỗng | Giá trị của các dòng vừa xóa |
-
-### Bảng tầm ảnh hưởng cho câu 2.3
+`CHITIETTTDV` giữ `ChiSoDV` và `ThanhTien`. Nối với `DICHVU` theo `MaDV` để lấy `DonGia`. Khóa của một dòng chi tiết là **cặp** `(MaPTT, MaDV)`.
 
 | Bảng | Thêm | Xóa | Sửa |
 | --- | --- | --- | --- |
-| `CHITIETTTDV` | Có thể thêm chi tiết sai thành tiền. Đề **101** kiểm tra thao tác này. | Bỏ dòng chi tiết khỏi tập cần kiểm tra. | Có thể sửa thành tiền hoặc dữ liệu dùng trong phép tính. Đề **102** kiểm tra thao tác này. |
-| `DICHVU` | Thêm một dịch vụ mới. | Áp dụng ràng buộc khóa ngoại của đề. | Đổi `DonGia` có thể ảnh hưởng công thức của chi tiết cũ. Đề 101 và 102 chỉ yêu cầu trigger trên `CHITIETTTDV`. |
+| `CHITIETTTDV` | **Đề 101** · Tính tiền cho chi tiết vừa thêm. | Chi tiết đã xóa không còn thành tiền để tính lại. | **Đề 102** · Tính lại cho chi tiết vừa sửa, kể cả khi sửa `ChiSoDV`, `MaDV` hoặc `ThanhTien`. |
+| `DICHVU` | Dịch vụ mới chưa có chi tiết tham chiếu. | Khóa ngoại kiểm soát dịch vụ đang được tham chiếu. | Đổi `DonGia` có thể ảnh hưởng đến các chi tiết đã có. Câu 2.3 chỉ yêu cầu sự kiện trên `CHITIETTTDV`. |
 
-Cả hai đề kiểm tra giá trị mới từ `inserted`. Dùng `IF EXISTS` để tìm **ít nhất một dòng sai**. Biến vô hướng lấy từ `inserted` chỉ giữ một bộ giá trị nên không đủ để kiểm tra cả lệnh tác động nhiều dòng. Với ràng buộc yêu cầu phải có một dòng liên quan, dùng `NOT EXISTS` tương quan theo từng dòng mới.
+## 2. Viết theo khuôn mẫu ở slide 20
 
-Trong phép tính của đề, `CONVERT(MONEY, ...)` đưa kết quả nhân `FLOAT` với `MONEY` về cùng kiểu với `ThanhTien`. Khi một giá trị bắt buộc có thể nhận `NULL` theo khai báo cột, kiểm tra riêng bằng `IS NULL`.
+1. Gắn trigger vào `CHITIETTTDV`. Chọn `AFTER INSERT` cho đề 101 hoặc `AFTER UPDATE` cho đề 102. Cả hai đọc giá trị mới từ `INSERTED`.
+2. Dùng `IF EXISTS` để tìm chi tiết có `ThanhTien` khác kết quả tính lại. Chuyển kết quả nhân sang `MONEY` để so sánh cùng kiểu với `ThanhTien`. Mẫu dưới xét riêng trường hợp chỉ một vế là `NULL` vì phép so sánh `<>` không bắt được trường hợp này.
+3. Nếu có dòng sai, dùng `PRINT` để cảnh báo rồi `UPDATE` theo mẫu của cô. Giới hạn `UPDATE` vào các dòng có **cả hai mã** khớp với `INSERTED`.
 
-## Ba lệnh xử lý vi phạm trong Lab 05
+### Mẫu áp dụng cho đề 101
 
-1. `RAISERROR(N'Thông báo', 16, 1)` gửi lỗi. `16` là mức nghiêm trọng thường dùng khi dữ liệu nhập vi phạm quy tắc. `1` là trạng thái để nhận diện chỗ báo lỗi.
-2. `ROLLBACK TRANSACTION` hoàn tác **toàn bộ giao dịch hiện tại**, gồm lệnh kích hoạt trigger. `ROLLBACK` và `ROLLBACK TRAN` là các cách viết ngắn.
-3. `RETURN` thoát khỏi trigger sau khi hoàn tác.
-
-`PRINT` hiển thị thông báo để quan sát khi gỡ lỗi. Trong bài ôn trước, bạn đã dùng `THROW 50001, N'Thông báo', 1`. `THROW` tuân theo `SET XACT_ABORT`, vốn mặc định bật trong trigger. Hai ví dụ dưới đây dùng bộ ba lệnh của slide để luyện cú pháp Lab 05. [ROLLBACK trong trigger](https://learn.microsoft.com/en-us/sql/t-sql/language-elements/rollback-transaction-transact-sql#interoperability) · [XACT_ABORT](https://learn.microsoft.com/en-us/sql/t-sql/statements/set-xact-abort-transact-sql)
-
-## Ví dụ đăng ký lớp
-
-Mỗi dòng đăng ký có số chỗ tối đa theo lớp. Lớp 1 nhận tối đa 30 chỗ và lớp 2 nhận tối đa 24 chỗ. Chạy khối chuẩn bị một lần trong database luyện tập rồi tạo trigger bằng cách 1. Sau đó có thể dùng cách 2 để thay định nghĩa của chính trigger này.
+Chạy định nghĩa trigger như một batch riêng trong database luyện tập. Mẫu đặt bảng trong schema `dbo`. Nếu đang luyện trên `master.QLPT`, chọn database `master` và đổi tất cả tiền tố `dbo.` thành `QLPT.`. `CREATE OR ALTER TRIGGER` là cú pháp ở slide 22 khi trigger có thể đã tồn tại.
 
 ```sql
-CREATE TABLE dbo.LOP_DEMO (
-    MaLop INT PRIMARY KEY,
-    SiSoToiDa INT NOT NULL
-);
-
-CREATE TABLE dbo.DANGKY_DEMO (
-    MaDK INT PRIMARY KEY,
-    MaLop INT NOT NULL REFERENCES dbo.LOP_DEMO(MaLop),
-    SoCho INT NOT NULL
-);
-
-INSERT INTO dbo.LOP_DEMO (MaLop, SiSoToiDa) VALUES (1, 30), (2, 24);
-INSERT INTO dbo.DANGKY_DEMO (MaDK, MaLop, SoCho) VALUES (1, 1, 20), (2, 2, 15);
-```
-
-### Cách 1 · AFTER và IF EXISTS với JOIN
-
-```sql
-CREATE TRIGGER dbo.TR_DangKyDemo_GioiHan
-ON dbo.DANGKY_DEMO
-AFTER INSERT, UPDATE
+CREATE OR ALTER TRIGGER dbo.TR_CHITIETTTDV_KiemTraThanhTien
+ON dbo.CHITIETTTDV
+AFTER INSERT
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     IF EXISTS (
         SELECT 1
-        FROM inserted AS i
-        JOIN dbo.LOP_DEMO AS l ON l.MaLop = i.MaLop
-        WHERE i.SoCho > l.SiSoToiDa
+        FROM INSERTED AS i
+        JOIN dbo.DICHVU AS dv ON dv.MaDV = i.MaDV
+        WHERE i.ThanhTien <> CONVERT(MONEY, i.ChiSoDV * dv.DonGia)
+           OR (i.ThanhTien IS NULL AND i.ChiSoDV IS NOT NULL AND dv.DonGia IS NOT NULL)
+           OR (i.ThanhTien IS NOT NULL AND (i.ChiSoDV IS NULL OR dv.DonGia IS NULL))
     )
     BEGIN
-        RAISERROR(N'Số chỗ vượt giới hạn của lớp.', 16, 1);
-        ROLLBACK TRANSACTION;
-        RETURN;
-    END;
-END;
-```
+        PRINT N'Cảnh báo: Thành tiền đã được tính lại theo chỉ số và đơn giá.';
 
-### Cách 2 · FOR và EXISTS tương quan
-
-`ALTER TRIGGER` sửa trigger đã tạo bằng cả phần định nghĩa. Trong khối này, truy vấn con bên trong tìm lớp vi phạm ứng với từng dòng `i` của `inserted`. Cả hai cách kiểm tra cùng ràng buộc trên cùng dữ liệu.
-
-```sql
-ALTER TRIGGER dbo.TR_DangKyDemo_GioiHan
-ON dbo.DANGKY_DEMO
-FOR INSERT, UPDATE
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    IF EXISTS (
-        SELECT 1
-        FROM inserted AS i
+        UPDATE dbo.CHITIETTTDV
+        SET ThanhTien = (
+            SELECT CONVERT(MONEY, CHITIETTTDV.ChiSoDV * dv.DonGia)
+            FROM dbo.DICHVU AS dv
+            WHERE dv.MaDV = CHITIETTTDV.MaDV
+        )
         WHERE EXISTS (
             SELECT 1
-            FROM dbo.LOP_DEMO AS l
-            WHERE l.MaLop = i.MaLop
-              AND i.SoCho > l.SiSoToiDa
-        )
-    )
-    BEGIN
-        RAISERROR(N'Số chỗ vượt giới hạn của lớp.', 16, 1);
-        ROLLBACK TRANSACTION;
-        RETURN;
+            FROM INSERTED AS i
+            WHERE i.MaPTT = CHITIETTTDV.MaPTT
+              AND i.MaDV = CHITIETTTDV.MaDV
+        );
     END;
 END;
 ```
 
-### Chạy thử
+### Đổi sang đề 102
 
-Chạy riêng từng lệnh để quan sát kết quả. Khi trigger hoàn tác, SQL Server dừng các lệnh còn lại trong batch đã kích hoạt nó.
+Trong cùng mẫu, đổi `AFTER INSERT` thành `AFTER UPDATE`. `INSERTED` lúc này giữ các giá trị **sau khi sửa**, nên vẫn dùng cùng công thức và cùng cặp khóa để cập nhật. Nếu chạy lại với cùng tên trigger, định nghĩa mới áp dụng cho sự kiện của đề 102.
 
-| Lệnh | Kết quả dự kiến |
+## 3. Thử dữ liệu đúng và sai
+
+Giả sử dịch vụ có đơn giá 10.000 đồng và dùng chỉ số 3, thành tiền đúng là 30.000 đồng.
+
+| Thử | Kết quả cần kiểm tra |
 | --- | --- |
-| `UPDATE dbo.DANGKY_DEMO SET SoCho = 30 WHERE MaDK = 1;` | Được chấp nhận vì đúng giới hạn của lớp 1. |
-| `UPDATE dbo.DANGKY_DEMO SET SoCho = 25;` | Bị từ chối vì lớp 2 chỉ nhận 24 chỗ. Cả hai dòng giữ giá trị trước lệnh này. |
-| `INSERT INTO dbo.DANGKY_DEMO (MaDK, MaLop, SoCho) VALUES (3, 2, 25);` | Bị từ chối. |
-| `INSERT INTO dbo.DANGKY_DEMO (MaDK, MaLop, SoCho) VALUES (3, 2, 24);` | Được chấp nhận. |
+| Đề 101 · Thêm chi tiết với `ChiSoDV = 3` và `ThanhTien = 30000`. | Chi tiết được lưu với thành tiền 30.000 đồng, không có cảnh báo. |
+| Đề 101 · Thêm chi tiết với `ChiSoDV = 3` và `ThanhTien = 100`. | Có cảnh báo. Chi tiết được lưu với thành tiền đã sửa thành 30.000 đồng. |
+| Đề 102 · Sửa chỉ số của chi tiết từ 3 thành 4 và giữ nguyên thành tiền. | Có cảnh báo. Chỉ số mới được lưu và thành tiền được sửa thành 40.000 đồng. |
+| Thêm hoặc sửa nhiều chi tiết trong một lệnh, có chi tiết sai. | Các chi tiết trong lệnh có thành tiền đúng sau khi trigger chạy. Chi tiết ngoài lệnh không bị cập nhật. |
 
-```sql
-SELECT MaDK, MaLop, SoCho
-FROM dbo.DANGKY_DEMO
-ORDER BY MaDK;
-```
-
-Để xóa trigger mẫu, dùng `DROP TRIGGER dbo.TR_DangKyDemo_GioiHan;`. Từ slide 15, `UPDATE(TenCot)` có thể kiểm tra cột được nhắc tới trong lệnh sửa. Khi cần biết giá trị thật sự đổi, đối chiếu hai bảng ảo theo khóa.
-
-## Tự kiểm trước khi gửi
-
-- Đề 101 dùng sự kiện `AFTER INSERT` hoặc `FOR INSERT`. Thử một dòng đúng, một dòng sai và một lệnh thêm nhiều dòng có đúng một dòng sai.
-- Đề 102 dùng `AFTER UPDATE` hoặc `FOR UPDATE`. Thử sửa thành sai rồi kiểm tra giá trị cũ, sau đó thử một bộ giá trị mới thỏa công thức.
-- Kiểm tra riêng trường hợp `NULL` nếu cột cho phép rỗng và ràng buộc yêu cầu đủ dữ liệu.
-- Khi thử trên nhiều dòng, dùng `SELECT` ở một batch riêng để kiểm tra kết quả sau lần báo lỗi.
+Chạy `SELECT` theo cả `MaPTT` và `MaDV` sau mỗi lần thử để kiểm tra giá trị đã lưu.
 
 ## Bài tập từ đề gốc
 

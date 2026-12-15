@@ -22,6 +22,8 @@ Cập nhật ngày **25/11/2026** theo xác nhận của người học. Đang l
 Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề là `2024_2025_HK1_DE THI THUC HANH.pdf`. Đề 101 ở trang PDF 1–2 và đề 102 ở trang PDF 3–4. Các slide gồm `Lab02-CSDL.pptx`, `Lab03-CSDL.pptx`, `Lab03-PhepChia.pptx` và `Lab04-CSDL.pptx`.
 
 - **02/12/2026, cập nhật tài liệu câu 2.3 đề 101 và 102.** Đã thêm nguồn Lab 05 và chuyển ví dụ chính sang `RAISERROR`, `ROLLBACK TRANSACTION`, `RETURN`. Khi ôn tiếp, so sánh `AFTER` với `FOR` và thử câu lệnh làm sai một dòng trong nhiều dòng. Mốc người học xác nhận vẫn là câu 2.2.
+- **Câu 1 đề 101/102, rà ví dụ thư viện.** Người học gửi script `ThuVienDemo` để hỏi mẫu đã đủ chưa. Đọc và đối chiếu với bài Markdown cho thấy ví dụ đủ 4 bảng, 4 khóa chính, 3 khóa ngoại và thứ tự tạo bảng hợp lệ. Khi chuyển sang bài thi, áp dụng cấu trúc này cho `QLPT` với đủ 6 bảng, 6 khóa chính và 5 khóa ngoại theo đề, chú ý `CUDAN.DiaChi NVARCHAR(100)` và khóa ghép `CHITIETTTDV(MaPTT, MaDV)`. Chưa có script `QLPT` mới gửi chấm và chưa chạy SQL Server trong lần rà này.
+- **Câu 2.3 đề 101/102, cập nhật theo slide _Các cách xử lý Trigger_ của cô Trương Minh Châu.** Đã thêm [lý thuyết Lab 05](<Lab/Lab05/LyThuyet_Trigger.md>) và cập nhật [hướng dẫn Markdown](<CSDL - Luyen de 101-102 - Markdown/04_Trigger_INSERT_UPDATE.md>). Theo tiêu chí ở slide 6–7 và mẫu cột tính toán ở slide 20, `ThanhTien` áp dụng Cách 2. Phát hiện sai qua `INSERTED`, `PRINT` cảnh báo rồi `UPDATE` theo cặp `(MaPTT, MaDV)`. Đề 101 dùng `AFTER INSERT`, đề 102 dùng `AFTER UPDATE`. Đã đối chiếu nguyên văn câu hỏi với đề gốc và kiểm tra sáu ca logic bằng SQLite sau khi chuyển cú pháp. Kết nối SQL Server local bị hết thời gian nên chưa chạy trigger trên server. Người học chưa gửi bài 2.3 mới hoặc xác nhận đã nắm.
 
 ## Đề 1 về cho thuê thiết bị trong ảnh
 
@@ -60,5 +62,5 @@ Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề 
 
 ## Điểm tiếp tục
 
-Ôn câu 2.3 bằng cách tự giải thích đường đi từ `INSERT` qua `inserted`, nối `DICHVU` để lấy đơn giá, rồi tìm dòng sai bằng `IF EXISTS`. Luyện xử lý vi phạm theo Lab 05 bằng `RAISERROR`, `ROLLBACK TRANSACTION` và `RETURN`. Khi đã nắm đề 101, thử đổi sang `AFTER UPDATE` cho đề 102 và giải thích vì sao vẫn đọc `inserted`.
+Ôn câu 2.3 theo mẫu slide 20. Từ `INSERTED`, nối `DICHVU` lấy đơn giá, dùng `IF EXISTS` tìm thành tiền lệch, rồi giải thích vì sao cập nhật theo cả `MaPTT` và `MaDV`. Thử một lệnh thêm nhiều dòng có một dòng sai ở đề 101. Sau đó chuyển sang `AFTER UPDATE` cho đề 102 và kiểm tra khi thay đổi chỉ số mà giữ nguyên thành tiền.
 

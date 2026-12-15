@@ -29,8 +29,9 @@ Tài liệu ôn thực hành **IT004 – Cơ sở dữ liệu** tại Trường 
 
 - [Bộ bài dạng `.sql`](./CSDL%20-%20Luyen%20de%20101-102/) có thể mở trực tiếp trong trình soạn SQL. Bản Markdown ở bảng trên có thêm phần giải thích cú pháp và các cách viết tương đương.
 - **Lab 03 – Quản lý bán hàng** gồm [PDF câu hỏi](./Lab/Lab03/QlyBanHang_Cauhoi-3.pdf) và [script truy vấn](./Lab/Lab03/qlybanhang_buoi03.sql). Script sử dụng lược đồ Quản lý bán hàng.
+- **Lab 05 – Trigger** gồm [lý thuyết hai cách xử lý](./Lab/Lab05/LyThuyet_Trigger.md) và [slide của cô Trương Minh Châu](./Lab/Lab05/Lab05-CSDL-CachXuLyTrigger.pptx).
 
 ## Nguồn tham khảo
 
-Đề thi thực hành môn Cơ sở dữ liệu, học kỳ 1 năm học 2024–2025, cùng các slide Lab 02, Lab 03, Lab 03 – Phép chia, Lab 04 và [Lab 05 – Trigger](./tmp/Lab05-CSDL.pptx) của Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.
+Đề thi thực hành môn Cơ sở dữ liệu, học kỳ 1 năm học 2024–2025, cùng các slide Lab 02, Lab 03, Lab 03 – Phép chia, Lab 04, [Lab 05 – Trigger](./tmp/Lab05-CSDL.pptx) và [Lab 05 – Các cách xử lý Trigger](./Lab/Lab05/Lab05-CSDL-CachXuLyTrigger.pptx) của Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.
 
