@@ -54,6 +54,14 @@ Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề 
 
 - **02/12/2026, kiểm tra lần cuối trước khi nộp Lab 4.** Đã đổi tên sáu file đề theo MSSV được cung cấp và kiểm tra đủ bảy file. Đối chiếu trực tiếp trong file cho thấy Giáo vụ đủ câu 1–18, sáu đề đủ câu 1, 2.1, 2.2 và 3.1–3.5, với đúng tên database. Mốc học do người học xác nhận được theo dõi riêng ở đầu file.
 
+## Lab 5 · Trigger
+
+- **15/12/2026.** Đã soạn ba file theo mẫu `CREATE TRIGGER`, `IF EXISTS`, `PRINT` rồi `UPDATE` cho giá trị tính được, và `RAISERROR`, `ROLLBACK TRANSACTION`, `RETURN` cho ràng buộc cần chặn. [Bán hàng](lab5/qlybanhang_trigger.sql) có Phần I câu 11–15. [Giáo vụ](lab5/qlygiaovu_trigger.sql) có Phần I câu 9, 10 và 15–24. Câu 15 và 22 của Giáo vụ dùng chung bộ trigger kiểm tra lớp đã học xong trước ngày thi. Câu 13 của Bán hàng cảnh báo khi thêm hóa đơn chưa có chi tiết và chặn xóa hoặc chuyển đi chi tiết cuối.
+- [Sáu đề ôn tập](lab5/de_on_trigger.sql) có câu 2.3 của các đề 101, 102, 201, 202, 301, 302. Đề 101 và 102 tính `ThanhTien` khi thêm và sửa chi tiết dịch vụ. Đề 201 và 202 tính `SoTienDichVu` khi thêm và xóa chi tiết. Đề 301 và 302 tính `TriGiaDT` khi thêm và xóa chi tiết đơn thuốc. File dùng `QLPT.dbo` và `QLKB.dbo` như lược đồ nộp bài. Khi cài chung, trigger 101 chạy trước trigger 201 để cộng `ThanhTien` đã sửa.
+- Đã đối chiếu đề gốc và kiểm tra cú pháp của 36 trigger bằng ScriptDom. Đã thử 50 ca logic bằng SQLite sau khi chuyển cú pháp và mô phỏng `INSERTED`/`DELETED`, gồm lệnh nhiều dòng và xóa chi tiết cuối. SQL Server local hết thời gian kết nối nên chưa chạy trực tiếp các trigger trong ba file. Người học chưa xác nhận thêm mốc học. Khi ôn tiếp, tự xác định ảnh hưởng trên cả bảng cha và bảng con, rồi thử thêm chi tiết sai `ThanhTien` với đề 101/201 và xóa chi tiết cuối với đề 202/302.
+
+- **15/12/2026, rà lại Lab 5 theo phạm vi đã học.** Bản mới thay hướng dẫn chạy chung ở trên. Chạy riêng từng đề 2.3 trên lược đồ tương ứng vì đã bỏ `sp_settriggerorder` ngoài slide, đề 101 và 201 cùng xử lý thêm chi tiết. Đã rút gọn Bán hàng 11–15 và Giáo vụ 9, 10, 15–24. Đã kiểm tra lại cú pháp 36 trigger bằng ScriptDom và thử 8 ca mô phỏng SQLite cho Giáo vụ 18, 20. Chưa chạy bản này trên SQL Server. Khi ôn tiếp, giải thích vì sao sửa điểm lần trước hoặc xóa lần trước có thể làm lần thi sau sai điều kiện. Chưa có xác nhận tiến độ mới.
+
 ## Môi trường thực hành đã ghi nhận
 
 - SQL Server local, dùng DBeaver. Các bảng luyện nằm ở `master.QLPT`. Codex đã kết nối bằng Windows Authentication qua `sqlcmd -S lpc:. -E -C -d master`.
