@@ -2,7 +2,7 @@
 
 Nguồn bài tập · 2024_2025_HK1_DE THI THUC HANH.pdf
 
-Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. Dùng CSDL QLPT từ bài 01 để làm hai câu của đề.
+Trong CSDL luyện tập, chạy một lần các lệnh tạo bảng, thêm khóa (nếu có) và nhập dữ liệu mẫu. Sau đó có thể chạy lại từng truy vấn `SELECT`. Khi làm đề, chọn CSDL `QLPT` của bài 01.
 
 ## Tách đề thành kết quả, đường nối và điều kiện
 
@@ -19,27 +19,39 @@ Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. 
 ## Ví dụ SQL
 
 ```sql
-DECLARE @DocGia TABLE (MaDG INT, HoTen NVARCHAR(50));
-DECLARE @Sach TABLE (MaSach INT, TuaSach NVARCHAR(50));
-DECLARE @PhieuMuon TABLE (MaDG INT, MaSach INT, NgayMuon DATETIME);
+CREATE TABLE DocGia31 (
+    MaDG INT,
+    HoTen NVARCHAR(50)
+);
 
-INSERT INTO @DocGia VALUES (1, N'Lan'), (2, N'Minh');
-INSERT INTO @Sach VALUES (10, N'SQL căn bản'), (20, N'Đại số quan hệ');
-INSERT INTO @PhieuMuon VALUES
+CREATE TABLE Sach31 (
+    MaSach INT,
+    TuaSach NVARCHAR(50)
+);
+
+CREATE TABLE PhieuMuon31 (
+    MaDG INT,
+    MaSach INT,
+    NgayMuon DATETIME
+);
+
+INSERT INTO DocGia31 VALUES (1, N'Lan'), (2, N'Minh');
+INSERT INTO Sach31 VALUES (10, N'SQL căn bản'), (20, N'Đại số quan hệ');
+INSERT INTO PhieuMuon31 VALUES
     (1, 10, '2023-12-31T18:00:00'),
     (1, 10, '2023-01-04T09:00:00'),
     (2, 20, '2024-01-01T00:00:00');
 
 -- Cách 1. Mỗi cặp độc giả và sách từng mượn trong năm 2023 bằng JOIN ... ON.
 SELECT DISTINCT dg.MaDG, dg.HoTen, s.MaSach, s.TuaSach
-FROM @PhieuMuon AS pm
-JOIN @DocGia AS dg ON dg.MaDG = pm.MaDG
-JOIN @Sach AS s ON s.MaSach = pm.MaSach
+FROM PhieuMuon31 AS pm
+JOIN DocGia31 AS dg ON dg.MaDG = pm.MaDG
+JOIN Sach31 AS s ON s.MaSach = pm.MaSach
 WHERE pm.NgayMuon >= '20230101'
   AND pm.NgayMuon < '20240101';
 -- Cách 2. Kết bảng bằng dấu phẩy và đặt điều kiện nối trong WHERE.
 SELECT DISTINCT dg.MaDG, dg.HoTen, s.MaSach, s.TuaSach
-FROM @PhieuMuon AS pm, @DocGia AS dg, @Sach AS s
+FROM PhieuMuon31 AS pm, DocGia31 AS dg, Sach31 AS s
 WHERE dg.MaDG = pm.MaDG
   AND s.MaSach = pm.MaSach
   AND pm.NgayMuon >= '20230101'
@@ -47,9 +59,9 @@ WHERE dg.MaDG = pm.MaDG
 
 -- Cách 3. Dùng YEAR để lọc năm, vẫn dùng JOIN ... ON để nối.
 SELECT DISTINCT dg.MaDG, dg.HoTen, s.MaSach, s.TuaSach
-FROM @PhieuMuon AS pm
-JOIN @DocGia AS dg ON dg.MaDG = pm.MaDG
-JOIN @Sach AS s ON s.MaSach = pm.MaSach
+FROM PhieuMuon31 AS pm
+JOIN DocGia31 AS dg ON dg.MaDG = pm.MaDG
+JOIN Sach31 AS s ON s.MaSach = pm.MaSach
 WHERE YEAR(pm.NgayMuon) = 2023;
 ```
 
@@ -85,23 +97,29 @@ FROM nguồn_dữ_liệu
 | `A CROSS JOIN B` | Ghép mọi cặp, được m × n dòng, không có `ON`. Thêm điều kiện lọc cặp để mô phỏng inner join. |
 | `A AS a1 JOIN A AS a2 ON ...` | Tự kết một bảng. Hai bí danh biểu diễn hai vai trò. |
 
-SQL Server dùng các dạng JOIN trên. `NATURAL JOIN` là cú pháp của một số hệ quản trị khác.
-
 ```sql
-DECLARE @Nguoi TABLE (Ma INT, Ten NVARCHAR(20), MaQuanLy INT);
-DECLARE @Nhom TABLE (MaNhom INT);
-INSERT INTO @Nguoi VALUES (1, N'Lan', NULL), (2, N'Minh', 1);
-INSERT INTO @Nhom VALUES (10), (20);
+CREATE TABLE Nguoi31 (
+    Ma INT,
+    Ten NVARCHAR(20),
+    MaQuanLy INT
+);
+
+CREATE TABLE Nhom31 (
+    MaNhom INT
+);
+
+INSERT INTO Nguoi31 VALUES (1, N'Lan', NULL), (2, N'Minh', 1);
+INSERT INTO Nhom31 VALUES (10), (20);
 
 -- Tự kết. Mỗi dòng nhân viên ghép với một dòng quản lý.
 SELECT nv.Ten AS NhanVien, ql.Ten AS QuanLy
-FROM @Nguoi AS nv
-JOIN @Nguoi AS ql ON ql.Ma = nv.MaQuanLy;
+FROM Nguoi31 AS nv
+JOIN Nguoi31 AS ql ON ql.Ma = nv.MaQuanLy;
 
 -- Tích Descartes. Hai người và hai nhóm tạo bốn cặp.
 SELECT n.Ten, g.MaNhom
-FROM @Nguoi AS n
-CROSS JOIN @Nhom AS g;
+FROM Nguoi31 AS n
+CROSS JOIN Nhom31 AS g;
 ```
 
 ## Hàm chuỗi và ngày tháng
@@ -116,7 +134,7 @@ CROSS JOIN @Nhom AS g;
 | `CONCAT`, `+` | `CONCAT(N'Lan', N' - ', N'01')` và `N'Lan' + N' - ' + N'01'` đều ra `Lan - 01`. `CONCAT` xem `NULL` như chuỗi rỗng. |
 | `GETDATE`, `YEAR`, `MONTH`, `DAY` | `GETDATE()` lấy ngày giờ hiện tại. `YEAR('20240929')`, `MONTH('20240929')`, `DAY('20240929')` lần lượt ra 2024, 9, 29. |
 | `DATEPART`, `DATEADD`, `DATEDIFF` | `DATEPART(QUARTER, '20240929')` ra 3. `DATEADD(DAY, 5, '20240929')` cho ngày 04/10/2024. `DATEDIFF(DAY, '20240101', '20240131')` ra 30. |
-| `CONVERT` | `CONVERT(VARCHAR(10), CAST('20240929' AS DATE), 103)` ra `29/09/2024`. Dùng để hiển thị ngày theo định dạng này. |
+| `CONVERT` | `CONVERT(VARCHAR(10), NgayMuon, 103)` hiển thị ngày 29 tháng 9 năm 2024 thành `29/09/2024`. Dùng để hiển thị ngày theo định dạng này. |
 
 ## Tự kiểm trước khi gửi
 

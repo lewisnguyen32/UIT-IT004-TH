@@ -2,50 +2,45 @@
 
 Nguồn bài tập · 2024_2025_HK1_DE THI THUC HANH.pdf
 
-Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. Dùng CSDL QLPT từ bài 01 để làm hai câu của đề.
+**Khi làm đề, bắt đầu từ bước 2** vì bạn đã tạo bảng ở câu 1. Ở đề 101, kiểm tra `PHIEUTINHTIEN.TinhTrangTT`. Ở đề 102, kiểm tra `CUDAN.TrangThaiCD`.
 
-## Khi đề nói «chỉ nhận một trong các giá trị»
+## Bước 1 · Tạo bảng mẫu để thử
 
-1. Dùng CHECK (Cot IN (...)). Danh sách ghi rõ từng giá trị hợp lệ.
-2. Với NVARCHAR, viết N trước chuỗi, ví dụ N'Đã duyệt', và dùng dấu
-   nháy đơn thẳng trong SQL. Dùng đúng từ ngữ và dấu tiếng Việt của đề.
-3. CHECK áp dụng cho INSERT lẫn UPDATE. Nếu cột bắt buộc có trạng thái,
-   kết hợp NOT NULL vì NULL trong biểu thức IN cho kết quả UNKNOWN.
-4. Điều kiện so sánh chuỗi dùng collation của cột. Kiểm tra theo đúng
-   giá trị yêu cầu khi nhập dữ liệu thử.
-
-## Ví dụ SQL
+Ví dụ yêu cầu chỉ nhận hai trạng thái. Dùng `IN` để liệt kê các giá trị được phép. Với cột `NVARCHAR`, đặt `N` trước chuỗi tiếng Việt như `N'Đã duyệt'`.
 
 ```sql
-DECLARE @YeuCau TABLE (
+CREATE TABLE YeuCauDemo (
     TrangThai NVARCHAR(30) NOT NULL
-        CHECK (TrangThai IN (N'Chờ duyệt', N'Đã duyệt'))
 );
-
-INSERT INTO @YeuCau (TrangThai) VALUES (N'Chờ duyệt'), (N'Đã duyệt');
-SELECT TrangThai FROM @YeuCau;
-
--- Chạy lại cả ví dụ với lệnh này để xem một trạng thái ngoài danh sách bị từ chối.
--- INSERT INTO @YeuCau (TrangThai) VALUES (N'Hoàn tất');
-
--- Cú pháp thêm sau khi dbo.YeuCauDemo đã tồn tại.
--- ALTER TABLE dbo.YeuCauDemo
--- ADD CONSTRAINT CK_YeuCauDemo_TrangThai
--- CHECK (TrangThai IN (N'Chờ duyệt', N'Đã duyệt'));
 ```
 
-## Cách 2 · Nối các giá trị bằng OR
-
-Thử cùng hai giá trị hợp lệ như ví dụ `IN`. Khi danh sách dài, `IN` giúp viết gọn hơn. Nếu kết hợp với `AND`, đặt nhóm điều kiện `OR` trong ngoặc.
+## Bước 2 · Thêm ràng buộc vào bảng đã có
 
 ```sql
-DECLARE @YeuCauDungOR TABLE (
-    TrangThai NVARCHAR(30) NOT NULL
-        CHECK (TrangThai = N'Chờ duyệt' OR TrangThai = N'Đã duyệt')
-);
+ALTER TABLE YeuCauDemo
+ADD CONSTRAINT CK_YeuCauDemo_TrangThai
+CHECK (TrangThai IN (N'Chờ duyệt', N'Đã duyệt'));
+```
 
-INSERT INTO @YeuCauDungOR (TrangThai) VALUES (N'Chờ duyệt'), (N'Đã duyệt');
-SELECT TrangThai FROM @YeuCauDungOR;
+- `ALTER TABLE` chỉ ra bảng cần sửa.
+- `ADD CONSTRAINT` đặt tên cho ràng buộc. Ở đây, `CK_YeuCauDemo_TrangThai` là tên mình chọn.
+- `CHECK` chứa điều kiện mỗi dòng phải thỏa khi thêm hoặc sửa dữ liệu.
+
+Bảng mẫu đã khai báo `NOT NULL`. Nếu cột trong đề cho phép `NULL` và yêu cầu bắt buộc có giá trị, thêm `TrangThai IS NOT NULL AND` trước điều kiện trong `CHECK`, thay `TrangThai` bằng tên cột của đề.
+
+## Bước 3 · Thử dữ liệu
+
+Chạy khối sau một lần trong CSDL luyện tập. Cả hai giá trị đều hợp lệ.
+
+```sql
+INSERT INTO YeuCauDemo (TrangThai) VALUES (N'Chờ duyệt'), (N'Đã duyệt');
+SELECT TrangThai FROM YeuCauDemo;
+```
+
+Chạy riêng lệnh sau. SQL Server sẽ từ chối giá trị `N'Hoàn tất'` vì vi phạm ràng buộc.
+
+```sql
+INSERT INTO YeuCauDemo (TrangThai) VALUES (N'Hoàn tất');
 ```
 
 ## Tự kiểm trước khi gửi

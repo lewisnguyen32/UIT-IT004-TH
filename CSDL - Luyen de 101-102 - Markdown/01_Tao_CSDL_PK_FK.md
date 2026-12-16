@@ -6,69 +6,84 @@ Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. 
 
 ## Đọc lược đồ trước khi viết SQL
 
-1. Trong SQL Server, CREATE DATABASE tạo CSDL. Dùng GO để tách batch,
-   chuyển sang CSDL bằng USE, rồi chạy các lệnh CREATE TABLE.
+1. Chạy riêng `CREATE DATABASE`, sau đó chọn CSDL vừa tạo để chạy `CREATE TABLE`.
 2. Mỗi hàng trong lược đồ là một cột. Chép kiểu và độ dài theo từng cột.
    Ví dụ, CHAR(5) dành cho mã cố định, NVARCHAR giữ tiếng Việt, MONEY lưu
    tiền, SMALLDATETIME lưu ngày và giờ. Thêm N trước chuỗi Unicode.
 3. PRIMARY KEY nhận diện một dòng, đồng thời bắt buộc duy nhất và có giá trị.
    FOREIGN KEY bảo đảm mã tham chiếu có trong bảng đích. Cột cha và cột con
    nên khai báo cùng kiểu và độ dài theo lược đồ.
-4. Tạo bảng được tham chiếu trước. Nếu đã tạo hết bảng, có thể khai báo
-   khóa ngoại sau bằng ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY.
+4. Tạo đủ các bảng, sau đó dùng `ALTER TABLE ... ADD CONSTRAINT` để thêm khóa chính trước và khóa ngoại sau.
 5. Với bảng chi tiết, thường cặp mã chứng từ và mã mặt hàng tạo thành khóa
    chính. Mỗi mã cũng có thể là một khóa ngoại độc lập.
 
 Ví dụ mẫu về thư viện. Chọn và chạy riêng phần cần thử trong CSDL học tập.
 
-## Ví dụ SQL
+## Bước 1 · Tạo cơ sở dữ liệu
 
 ```sql
 CREATE DATABASE ThuVienDemo;
-GO
-USE ThuVienDemo;
-GO
-CREATE TABLE dbo.DocGia (
+```
+
+## Bước 2 · Chọn ThuVienDemo và tạo bốn bảng
+
+```sql
+CREATE TABLE DocGia (
     MaDG CHAR(5) NOT NULL,
-    HoTen NVARCHAR(50) NOT NULL,
-    CONSTRAINT PK_DocGia PRIMARY KEY (MaDG)
+    HoTen NVARCHAR(50) NOT NULL
 );
-CREATE TABLE dbo.Sach (
+
+CREATE TABLE Sach (
     MaSach CHAR(5) NOT NULL,
-    TuaSach NVARCHAR(100) NOT NULL,
-    CONSTRAINT PK_Sach PRIMARY KEY (MaSach)
+    TuaSach NVARCHAR(100) NOT NULL
 );
-CREATE TABLE dbo.PhieuMuon (
+
+CREATE TABLE PhieuMuon (
     MaPM CHAR(5) NOT NULL,
     MaDG CHAR(5) NOT NULL,
-    NgayMuon SMALLDATETIME NOT NULL,
-    CONSTRAINT PK_PhieuMuon PRIMARY KEY (MaPM),
-    CONSTRAINT FK_PhieuMuon_DocGia FOREIGN KEY (MaDG) REFERENCES dbo.DocGia(MaDG)
+    NgayMuon SMALLDATETIME NOT NULL
 );
-CREATE TABLE dbo.ChiTietMuon (
+
+CREATE TABLE ChiTietMuon (
     MaPM CHAR(5) NOT NULL,
-    MaSach CHAR(5) NOT NULL,
-    CONSTRAINT PK_ChiTietMuon PRIMARY KEY (MaPM, MaSach),
-    CONSTRAINT FK_ChiTietMuon_Phieu FOREIGN KEY (MaPM) REFERENCES dbo.PhieuMuon(MaPM),
-    CONSTRAINT FK_ChiTietMuon_Sach FOREIGN KEY (MaSach) REFERENCES dbo.Sach(MaSach)
+    MaSach CHAR(5) NOT NULL
 );
 ```
 
-## Cách 2 · Khai báo khóa sau khi tạo bảng
-
-Ví dụ trên khai báo khóa trong `CREATE TABLE`. Để thử cách còn lại, giữ nguyên các cột và kiểu dữ liệu của bốn lệnh tạo bảng, bỏ các dòng `CONSTRAINT` và bỏ dấu phẩy cuối phần khai báo cột. Sau khi tạo xong bốn bảng, chạy các lệnh dưới đây. Kết quả là cùng lược đồ.
+## Bước 3 · Thêm bốn khóa chính
 
 ```sql
-ALTER TABLE dbo.DocGia ADD CONSTRAINT PK_DocGia PRIMARY KEY (MaDG);
-ALTER TABLE dbo.Sach ADD CONSTRAINT PK_Sach PRIMARY KEY (MaSach);
-ALTER TABLE dbo.PhieuMuon ADD CONSTRAINT PK_PhieuMuon PRIMARY KEY (MaPM);
-ALTER TABLE dbo.ChiTietMuon ADD CONSTRAINT PK_ChiTietMuon PRIMARY KEY (MaPM, MaSach);
-ALTER TABLE dbo.PhieuMuon ADD CONSTRAINT FK_PhieuMuon_DocGia
-    FOREIGN KEY (MaDG) REFERENCES dbo.DocGia(MaDG);
-ALTER TABLE dbo.ChiTietMuon ADD CONSTRAINT FK_ChiTietMuon_Phieu
-    FOREIGN KEY (MaPM) REFERENCES dbo.PhieuMuon(MaPM);
-ALTER TABLE dbo.ChiTietMuon ADD CONSTRAINT FK_ChiTietMuon_Sach
-    FOREIGN KEY (MaSach) REFERENCES dbo.Sach(MaSach);
+ALTER TABLE DocGia
+ADD CONSTRAINT PK_DocGia
+PRIMARY KEY (MaDG);
+
+ALTER TABLE Sach
+ADD CONSTRAINT PK_Sach
+PRIMARY KEY (MaSach);
+
+ALTER TABLE PhieuMuon
+ADD CONSTRAINT PK_PhieuMuon
+PRIMARY KEY (MaPM);
+
+ALTER TABLE ChiTietMuon
+ADD CONSTRAINT PK_ChiTietMuon
+PRIMARY KEY (MaPM, MaSach);
+```
+
+## Bước 4 · Thêm ba khóa ngoại
+
+```sql
+ALTER TABLE PhieuMuon
+ADD CONSTRAINT FK_PhieuMuon_DocGia
+FOREIGN KEY (MaDG) REFERENCES DocGia(MaDG);
+
+ALTER TABLE ChiTietMuon
+ADD CONSTRAINT FK_ChiTietMuon_Phieu
+FOREIGN KEY (MaPM) REFERENCES PhieuMuon(MaPM);
+
+ALTER TABLE ChiTietMuon
+ADD CONSTRAINT FK_ChiTietMuon_Sach
+FOREIGN KEY (MaSach) REFERENCES Sach(MaSach);
 ```
 
 ## Tự kiểm trước khi gửi

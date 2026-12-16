@@ -21,18 +21,18 @@ Nguồn bài tập · [Đề thi thực hành HK1 2024–2025](../tmp/2024_2025_
 
 ### Mẫu áp dụng cho đề 101
 
-Chạy định nghĩa trigger như một batch riêng trong database luyện tập. Mẫu đặt bảng trong schema `dbo`. Nếu đang luyện trên `master.QLPT`, chọn database `master` và đổi tất cả tiền tố `dbo.` thành `QLPT.`. `CREATE OR ALTER TRIGGER` là cú pháp ở slide 22 khi trigger có thể đã tồn tại.
+Chọn CSDL `QLPT` đã có các bảng của câu 1. Chạy riêng khối tạo trigger. Nếu đang luyện trong schema `QLPT` của `master`, chọn `master` và thêm `QLPT.` trước tên trigger và tên các bảng thật.
 
 ```sql
-CREATE OR ALTER TRIGGER dbo.TR_CHITIETTTDV_KiemTraThanhTien
-ON dbo.CHITIETTTDV
+CREATE TRIGGER TR_De101_ThanhTien
+ON CHITIETTTDV
 AFTER INSERT
 AS
 BEGIN
     IF EXISTS (
         SELECT 1
-        FROM INSERTED AS i
-        JOIN dbo.DICHVU AS dv ON dv.MaDV = i.MaDV
+        FROM INSERTED i
+        JOIN DICHVU dv ON dv.MaDV = i.MaDV
         WHERE i.ThanhTien <> CONVERT(MONEY, i.ChiSoDV * dv.DonGia)
            OR (i.ThanhTien IS NULL AND i.ChiSoDV IS NOT NULL AND dv.DonGia IS NOT NULL)
            OR (i.ThanhTien IS NOT NULL AND (i.ChiSoDV IS NULL OR dv.DonGia IS NULL))
@@ -40,25 +40,18 @@ BEGIN
     BEGIN
         PRINT N'Cảnh báo: Thành tiền đã được tính lại theo chỉ số và đơn giá.';
 
-        UPDATE dbo.CHITIETTTDV
-        SET ThanhTien = (
-            SELECT CONVERT(MONEY, CHITIETTTDV.ChiSoDV * dv.DonGia)
-            FROM dbo.DICHVU AS dv
-            WHERE dv.MaDV = CHITIETTTDV.MaDV
-        )
-        WHERE EXISTS (
-            SELECT 1
-            FROM INSERTED AS i
-            WHERE i.MaPTT = CHITIETTTDV.MaPTT
-              AND i.MaDV = CHITIETTTDV.MaDV
-        );
+        UPDATE ct
+        SET ThanhTien = ct.ChiSoDV * dv.DonGia
+        FROM CHITIETTTDV ct
+        JOIN INSERTED i ON ct.MaPTT = i.MaPTT AND ct.MaDV = i.MaDV
+        JOIN DICHVU dv ON ct.MaDV = dv.MaDV;
     END;
 END;
 ```
 
 ### Đổi sang đề 102
 
-Trong cùng mẫu, đổi `AFTER INSERT` thành `AFTER UPDATE`. `INSERTED` lúc này giữ các giá trị **sau khi sửa**, nên vẫn dùng cùng công thức và cùng cặp khóa để cập nhật. Nếu chạy lại với cùng tên trigger, định nghĩa mới áp dụng cho sự kiện của đề 102.
+Đổi tên trigger thành `TR_De102_ThanhTien` và đổi `AFTER INSERT` thành `AFTER UPDATE`. Bảng `INSERTED` chứa giá trị sau khi sửa. Vẫn nối bằng cả `MaPTT` và `MaDV` để cập nhật đúng dịch vụ trên đúng phiếu.
 
 ## 3. Thử dữ liệu đúng và sai
 

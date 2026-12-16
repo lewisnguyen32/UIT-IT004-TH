@@ -2,7 +2,7 @@
 
 Nguồn bài tập · 2024_2025_HK1_DE THI THUC HANH.pdf
 
-Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. Dùng CSDL QLPT từ bài 01 để làm hai câu của đề.
+Trong CSDL luyện tập, chạy một lần các lệnh tạo bảng, thêm khóa (nếu có) và nhập dữ liệu mẫu. Sau đó có thể chạy lại từng truy vấn `SELECT`. Khi làm đề, chọn CSDL `QLPT` của bài 01.
 
 ## Viết câu «X có liên hệ với tất cả Y trong S» bằng ba tầng
 
@@ -18,24 +18,42 @@ Ví dụ bên dưới thực hiện cùng câu hỏi bằng hai `NOT EXISTS`, đ
 ## Ví dụ SQL
 
 ```sql
-DECLARE @HocVien TABLE (MaHV INT PRIMARY KEY);
-DECLARE @Mon TABLE (MaMon INT PRIMARY KEY, BatBuoc BIT);
-DECLARE @Dat TABLE (MaHV INT, MaMon INT);
+CREATE TABLE HocVien33 (
+    MaHV INT NOT NULL
+);
 
-INSERT INTO @HocVien VALUES (1), (2), (3);
-INSERT INTO @Mon VALUES (10, 1), (20, 1), (30, 0);
-INSERT INTO @Dat VALUES (1, 10), (1, 20), (1, 30), (2, 10), (2, 10), (2, 30);
+ALTER TABLE HocVien33
+ADD CONSTRAINT PK_HocVien33
+PRIMARY KEY (MaHV);
+
+CREATE TABLE Mon33 (
+    MaMon INT NOT NULL,
+    BatBuoc BIT
+);
+
+ALTER TABLE Mon33
+ADD CONSTRAINT PK_Mon33
+PRIMARY KEY (MaMon);
+
+CREATE TABLE Dat33 (
+    MaHV INT,
+    MaMon INT
+);
+
+INSERT INTO HocVien33 VALUES (1), (2), (3);
+INSERT INTO Mon33 VALUES (10, 1), (20, 1), (30, 0);
+INSERT INTO Dat33 VALUES (1, 10), (1, 20), (1, 30), (2, 10), (2, 10), (2, 30);
 
 -- Cách 1. Hai NOT EXISTS để tìm học viên đã đạt tất cả môn bắt buộc.
 SELECT hv.MaHV
-FROM @HocVien AS hv
+FROM HocVien33 AS hv
 WHERE NOT EXISTS (
     SELECT 1
-    FROM @Mon AS m
+    FROM Mon33 AS m
     WHERE m.BatBuoc = 1
       AND NOT EXISTS (
           SELECT 1
-          FROM @Dat AS d
+          FROM Dat33 AS d
           WHERE d.MaHV = hv.MaHV
             AND d.MaMon = m.MaMon
       )
@@ -44,27 +62,27 @@ WHERE NOT EXISTS (
 
 -- Cách 2. Đếm các mã môn khác nhau trong đúng tập bắt buộc.
 SELECT d.MaHV
-FROM @Dat AS d
-JOIN @Mon AS m ON m.MaMon = d.MaMon
+FROM Dat33 AS d
+JOIN Mon33 AS m ON m.MaMon = d.MaMon
 WHERE m.BatBuoc = 1
 GROUP BY d.MaHV
 HAVING COUNT(DISTINCT d.MaMon) = (
     SELECT COUNT(*)
-    FROM @Mon AS monBatBuoc
+    FROM Mon33 AS monBatBuoc
     WHERE monBatBuoc.BatBuoc = 1
 );
 -- Học viên 2 có hai dòng mã 10 và một môn tự chọn, vẫn thiếu môn 20.
 
 -- Cách 3. Lấy tập môn bắt buộc trừ tập môn học viên đã đạt.
 SELECT hv.MaHV
-FROM @HocVien AS hv
+FROM HocVien33 AS hv
 WHERE NOT EXISTS (
     SELECT m.MaMon
-    FROM @Mon AS m
+    FROM Mon33 AS m
     WHERE m.BatBuoc = 1
     EXCEPT
     SELECT d.MaMon
-    FROM @Dat AS d
+    FROM Dat33 AS d
     WHERE d.MaHV = hv.MaHV
 );
 -- Cả ba cách trả về học viên 1 trên dữ liệu mẫu.

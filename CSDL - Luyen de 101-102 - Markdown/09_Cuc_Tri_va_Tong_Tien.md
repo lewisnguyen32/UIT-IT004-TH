@@ -2,7 +2,7 @@
 
 Nguồn bài tập · 2024_2025_HK1_DE THI THUC HANH.pdf
 
-Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. Dùng CSDL QLPT từ bài 01 để làm hai câu của đề.
+Trong CSDL luyện tập, chạy một lần các lệnh tạo bảng, thêm khóa (nếu có) và nhập dữ liệu mẫu. Sau đó có thể chạy lại từng truy vấn `SELECT`. Khi làm đề, chọn CSDL `QLPT` của bài 01.
 
 ## Đọc «trong các X có số lần … nhất, tìm X có tổng tiền …»
 
@@ -11,74 +11,99 @@ Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. 
    đối tượng rồi LEFT JOIN và COUNT(khóa của sự kiện).
 2. Tính tổng tiền ở một truy vấn khác. Chỉ lấy chứng từ đúng trạng thái và
    đúng kỳ. Chọn cột tổng thanh toán phù hợp theo lược đồ.
-3. Xác định nhóm nhiều nhất hoặc ít nhất từ kết quả bước 1. Dùng
-   WHERE SoLan = (SELECT MAX(SoLan) FROM SoLan) hoặc MIN cho ít nhất.
-   Có thể dùng `>= ALL` / `<= ALL` hoặc `TOP (1) WITH TIES` với thứ tự
-   `DESC` / `ASC`. Chỉ xếp theo tiêu chí cực trị để giữ đủ các dòng đồng hạng.
-4. Sau khi chọn nhóm cực trị, nối tới tổng tiền và áp ngưỡng. Nếu lọc
-   tổng tiền trước, nhóm dùng để tìm cực trị đã thay đổi.
+3. Tìm các mã có số lượt lớn nhất bằng `HAVING COUNT(*) >= ALL (...)` hoặc `TOP 1 WITH TIES` kết hợp `ORDER BY COUNT(*) DESC`.
+4. Dùng `IN` để giữ các mã vừa tìm, rồi lọc tổng tiền bằng `HAVING SUM(...)`.
 5. Khi một sự kiện nối được nhiều chứng từ, số dòng sẽ nhân lên. Tách
    truy vấn đếm khỏi truy vấn tính tiền để mỗi phép tính dùng đúng cấp.
 
 ## Ví dụ SQL
 
 ```sql
-DECLARE @DocGia TABLE (MaDG INT PRIMARY KEY, HoTen NVARCHAR(50));
-DECLARE @LuotMuon TABLE (MaLuot INT PRIMARY KEY, MaDG INT);
-DECLARE @PhieuThu TABLE (MaThu INT PRIMARY KEY, MaLuot INT, NgayThu DATE, SoTien MONEY);
+CREATE TABLE DocGia35 (
+    MaDG INT NOT NULL,
+    HoTen NVARCHAR(50)
+);
 
-INSERT INTO @DocGia VALUES (1, N'Lan'), (2, N'Minh'), (3, N'Hà'), (4, N'An');
-INSERT INTO @LuotMuon VALUES (11, 1), (12, 1), (21, 2), (22, 2), (31, 3);
-INSERT INTO @PhieuThu VALUES
+ALTER TABLE DocGia35
+ADD CONSTRAINT PK_DocGia35
+PRIMARY KEY (MaDG);
+
+CREATE TABLE LuotMuon35 (
+    MaLuot INT NOT NULL,
+    MaDG INT
+);
+
+ALTER TABLE LuotMuon35
+ADD CONSTRAINT PK_LuotMuon35
+PRIMARY KEY (MaLuot);
+
+CREATE TABLE PhieuThu35 (
+    MaThu INT NOT NULL,
+    MaLuot INT,
+    NgayThu DATE,
+    SoTien MONEY
+);
+
+ALTER TABLE PhieuThu35
+ADD CONSTRAINT PK_PhieuThu35
+PRIMARY KEY (MaThu);
+
+INSERT INTO DocGia35 VALUES (1, N'Lan'), (2, N'Minh'), (3, N'Hà'), (4, N'An');
+INSERT INTO LuotMuon35 VALUES (11, 1), (12, 1), (21, 2), (22, 2), (31, 3);
+INSERT INTO PhieuThu35 VALUES
     (1, 11, '20230101', 60), (2, 11, '20230201', 20), (3, 21, '20230301', 35),
     (4, 31, '20230401', 150), (5, 22, '20240101', 90);
-
--- Chuẩn bị chung. Một dòng cho mỗi độc giả đã từng mượn.
-DECLARE @ThongKe TABLE (MaDG INT, HoTen NVARCHAR(50), SoLuot INT NOT NULL, TongTien MONEY);
-
-;WITH SoLan AS (
-    SELECT lm.MaDG, COUNT(*) AS SoLuot
-    FROM @LuotMuon AS lm
-    GROUP BY lm.MaDG
-),
-TienTheoDocGia AS (
-    SELECT lm.MaDG, SUM(pt.SoTien) AS TongTien
-    FROM @LuotMuon AS lm
-    JOIN @PhieuThu AS pt ON pt.MaLuot = lm.MaLuot
-    WHERE pt.NgayThu >= '20230101' AND pt.NgayThu < '20240101'
-    GROUP BY lm.MaDG
-)
-INSERT INTO @ThongKe (MaDG, HoTen, SoLuot, TongTien)
-SELECT dg.MaDG, dg.HoTen, s.SoLuot, t.TongTien
-FROM SoLan AS s
-JOIN @DocGia AS dg ON dg.MaDG = s.MaDG
-LEFT JOIN TienTheoDocGia AS t ON t.MaDG = s.MaDG;
-
--- Đề mẫu. Trong nhóm mượn nhiều lượt nhất, tìm người nộp hơn 50 trong 2023.
--- Cách 1. So sánh với giá trị MAX của toàn bộ nhóm ứng viên.
-SELECT k.MaDG, k.HoTen
-FROM @ThongKe AS k
-WHERE k.SoLuot = (SELECT MAX(a.SoLuot) FROM @ThongKe AS a)
-  AND k.TongTien > 50;
-
--- Cách 2. Số lượt phải lớn hơn hoặc bằng số lượt của mọi ứng viên.
-SELECT k.MaDG, k.HoTen
-FROM @ThongKe AS k
-WHERE k.SoLuot >= ALL (SELECT a.SoLuot FROM @ThongKe AS a)
-  AND k.TongTien > 50;
-
--- Cách 3. TOP WITH TIES chọn nhóm cực trị trước, sau đó mới lọc tiền.
-SELECT h.MaDG, h.HoTen
-FROM (
-    SELECT TOP (1) WITH TIES MaDG, HoTen, TongTien
-    FROM @ThongKe
-    ORDER BY SoLuot DESC
-) AS h
-WHERE h.TongTien > 50;
--- Lan và Minh đều có 2 lượt. Cả ba cách trả về Lan vì chỉ Lan đạt ngưỡng.
 ```
 
-Để lấy nhóm **ít nhất**, lần lượt đổi `MAX` thành `MIN`, `>= ALL` thành `<= ALL`, hoặc `DESC` thành `ASC`. Tập `@ThongKe` vẫn gồm mọi ứng viên có số lượt đã tính, kể cả ứng viên có tổng tiền `NULL` do không có phiếu đúng kỳ.
+**Ví dụ.** Trong các độc giả từng mượn sách, tìm người có nhiều lượt mượn nhất và nộp hơn 50 trong năm 2023.
+
+### Cách 1 · Dùng ALL
+
+Chạy thử phần trong `IN` trước. Mỗi độc giả có một số lượt mượn. Điều kiện `>= ALL` giữ người có số lượt lớn hơn hoặc bằng mọi số đếm trong tập.
+
+```sql
+SELECT dg.MaDG, dg.HoTen
+FROM DocGia35 dg
+JOIN LuotMuon35 lm ON dg.MaDG = lm.MaDG
+JOIN PhieuThu35 pt ON lm.MaLuot = pt.MaLuot
+WHERE YEAR(pt.NgayThu) = 2023
+  AND dg.MaDG IN (
+      SELECT MaDG
+      FROM LuotMuon35
+      GROUP BY MaDG
+      HAVING COUNT(*) >= ALL (
+          SELECT COUNT(*)
+          FROM LuotMuon35
+          GROUP BY MaDG
+      )
+  )
+GROUP BY dg.MaDG, dg.HoTen
+HAVING SUM(pt.SoTien) > 50;
+```
+
+### Cách 2 · Dùng TOP 1 WITH TIES
+
+Sắp xếp số lượt giảm dần. `WITH TIES` giữ tất cả độc giả cùng số lượt với người đứng đầu.
+
+```sql
+SELECT dg.MaDG, dg.HoTen
+FROM DocGia35 dg
+JOIN LuotMuon35 lm ON dg.MaDG = lm.MaDG
+JOIN PhieuThu35 pt ON lm.MaLuot = pt.MaLuot
+WHERE YEAR(pt.NgayThu) = 2023
+  AND dg.MaDG IN (
+      SELECT TOP 1 WITH TIES MaDG
+      FROM LuotMuon35
+      GROUP BY MaDG
+      ORDER BY COUNT(*) DESC
+  )
+GROUP BY dg.MaDG, dg.HoTen
+HAVING SUM(pt.SoTien) > 50;
+```
+
+Lan và Minh cùng có 2 lượt. Lan nộp 80 trong năm 2023, Minh nộp 35. Hà nộp 150 nhưng chỉ mượn 1 lượt. Cả hai cách đều trả về **Lan**.
+
+Để tìm nhóm ít lượt nhất trong số người từng mượn, đổi `>= ALL` thành `<= ALL` ở cách 1 hoặc `DESC` thành `ASC` ở cách 2. Giữ bộ lọc năm ở truy vấn ngoài để đếm đủ lượt mượn của mọi năm.
 
 ## ANY, SOME, ALL và MIN/MAX
 
@@ -94,14 +119,17 @@ Truy vấn con đứng sau các toán tử này trả về **một cột**. `ANY
 | `x < ALL (...)`, `x <= ALL (...)` | Trong cùng điều kiện, tương ứng với `< MIN`, `<= MIN`. |
 
 ```sql
-DECLARE @Moc TABLE (Diem INT NOT NULL);
-INSERT INTO @Moc VALUES (5), (8);
+CREATE TABLE Moc35 (
+    Diem INT NOT NULL
+);
+
+INSERT INTO Moc35 VALUES (5), (8);
 
 SELECT
-    CASE WHEN 5 <= ALL (SELECT Diem FROM @Moc) THEN 1 ELSE 0 END AS NhoNhat,
-    CASE WHEN 5 < ALL (SELECT Diem FROM @Moc) THEN 1 ELSE 0 END AS NhoHonTatCa,
-    CASE WHEN 6 > ANY (SELECT Diem FROM @Moc) THEN 1 ELSE 0 END AS LonHonItNhatMot,
-    CASE WHEN 6 > SOME (SELECT Diem FROM @Moc) THEN 1 ELSE 0 END AS DungSome;
+    CASE WHEN 5 <= ALL (SELECT Diem FROM Moc35) THEN 1 ELSE 0 END AS NhoNhat,
+    CASE WHEN 5 < ALL (SELECT Diem FROM Moc35) THEN 1 ELSE 0 END AS NhoHonTatCa,
+    CASE WHEN 6 > ANY (SELECT Diem FROM Moc35) THEN 1 ELSE 0 END AS LonHonItNhatMot,
+    CASE WHEN 6 > SOME (SELECT Diem FROM Moc35) THEN 1 ELSE 0 END AS DungSome;
 -- Kết quả lần lượt là 1, 0, 1, 1.
 ```
 
@@ -112,25 +140,33 @@ SELECT
 Ví dụ có sáu điểm gồm 10, 9, 9, 9, 8, 7. Chạy lần lượt để quan sát sự khác nhau giữa số dòng và số mức điểm.
 
 ```sql
-DECLARE @DiemThi TABLE (Ma INT PRIMARY KEY, Diem INT NOT NULL);
-INSERT INTO @DiemThi VALUES (1, 10), (2, 9), (3, 9), (4, 9), (5, 8), (6, 7);
+CREATE TABLE DiemThi35 (
+    Ma INT NOT NULL,
+    Diem INT NOT NULL
+);
+
+ALTER TABLE DiemThi35
+ADD CONSTRAINT PK_DiemThi35
+PRIMARY KEY (Ma);
+
+INSERT INTO DiemThi35 VALUES (1, 10), (2, 9), (3, 9), (4, 9), (5, 8), (6, 7);
 
 -- Đúng 3 dòng. Ma dùng để quyết định chọn ai khi bằng điểm.
 SELECT TOP (3) Ma, Diem
-FROM @DiemThi
+FROM DiemThi35
 ORDER BY Diem DESC, Ma ASC;
 
 -- Giữ các dòng bằng điểm của người thứ 3. Kết quả có 4 dòng.
 SELECT TOP (3) WITH TIES Ma, Diem
-FROM @DiemThi
+FROM DiemThi35
 ORDER BY Diem DESC;
 
 -- Lấy mọi người thuộc 3 mức điểm cao nhất. Kết quả có 5 dòng.
 SELECT Ma, Diem
-FROM @DiemThi
+FROM DiemThi35
 WHERE Diem IN (
     SELECT DISTINCT TOP (3) Diem
-    FROM @DiemThi
+    FROM DiemThi35
     ORDER BY Diem DESC
 )
 ORDER BY Diem DESC, Ma ASC;
@@ -155,38 +191,42 @@ Bí danh cột như `TongTien` có thể dùng trong `ORDER BY` cùng cấp. Mu�
 Hai cách dưới đây giữ các phiếu bằng nhau trong cùng nhóm. Mức cao nhất được tính theo từng độc giả.
 
 ```sql
-DECLARE @Thu TABLE (MaPhieu INT, MaDG INT NOT NULL, SoTien MONEY NOT NULL);
-INSERT INTO @Thu VALUES (1, 10, 20), (2, 10, 40), (3, 10, 40), (4, 20, 15);
+CREATE TABLE Thu35 (
+    MaPhieu INT,
+    MaDG INT NOT NULL,
+    SoTien MONEY NOT NULL
+);
+
+INSERT INTO Thu35 VALUES (1, 10, 20), (2, 10, 40), (3, 10, 40), (4, 20, 15);
 
 -- Cách 1. MAX tương quan theo mã của phiếu đang xét.
 SELECT p.MaPhieu, p.MaDG, p.SoTien
-FROM @Thu AS p
+FROM Thu35 AS p
 WHERE p.SoTien = (
     SELECT MAX(q.SoTien)
-    FROM @Thu AS q
+    FROM Thu35 AS q
     WHERE q.MaDG = p.MaDG
 );
 
 -- Cách 2. Gom MAX theo độc giả rồi ghép lại với từng phiếu.
 SELECT p.MaPhieu, p.MaDG, p.SoTien
-FROM @Thu AS p
+FROM Thu35 AS p
 JOIN (
     SELECT MaDG, MAX(SoTien) AS CaoNhat
-    FROM @Thu
+    FROM Thu35
     GROUP BY MaDG
 ) AS t ON t.MaDG = p.MaDG AND t.CaoNhat = p.SoTien;
 
 -- Ví dụ thêm. Dùng truy vấn đơn trị trong phép tính ở SELECT.
 SELECT p.MaPhieu,
-       p.SoTien - (SELECT AVG(q.SoTien) FROM @Thu AS q) AS ChenhLechTB,
-       p.SoTien * 100.0 / NULLIF((SELECT SUM(q.SoTien) FROM @Thu AS q), 0) AS TiLePhanTram
-FROM @Thu AS p;
+       p.SoTien - (SELECT AVG(q.SoTien) FROM Thu35 AS q) AS ChenhLechTB
+FROM Thu35 AS p;
 
 -- Ví dụ thêm. Tìm nhóm có số phiếu nhiều hơn độc giả mã 20.
 SELECT MaDG, COUNT(*) AS SoPhieu
-FROM @Thu
+FROM Thu35
 GROUP BY MaDG
-HAVING COUNT(*) > (SELECT COUNT(*) FROM @Thu WHERE MaDG = 20);
+HAVING COUNT(*) > (SELECT COUNT(*) FROM Thu35 WHERE MaDG = 20);
 ```
 
 Hai cách đầu cho phiếu 2, 3 và 4. Nếu lỡ viết `q.MaDG = q.MaDG` trong cách 1, truy vấn con sẽ lấy cực trị của toàn bộ bảng mẫu thay vì cực trị từng độc giả.

@@ -2,7 +2,7 @@
 
 Nguồn bài tập · 2024_2025_HK1_DE THI THUC HANH.pdf
 
-Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. Dùng CSDL QLPT từ bài 01 để làm hai câu của đề.
+Trong CSDL luyện tập, chạy một lần các lệnh tạo bảng, thêm khóa (nếu có) và nhập dữ liệu mẫu. Sau đó có thể chạy lại từng truy vấn `SELECT`. Khi làm đề, chọn CSDL `QLPT` của bài 01.
 
 ## Hai cấu trúc xuất hiện ở câu 3.2
 
@@ -23,32 +23,53 @@ trong phạm vi A. Tách từng nhánh ra kiểm tra khi kết quả bất ngờ
 ## Ví dụ SQL
 
 ```sql
-DECLARE @DocGia TABLE (MaDG INT PRIMARY KEY);
-DECLARE @Phieu TABLE (MaPhieu INT PRIMARY KEY, MaDG INT, NgayMuon DATE, DaTra BIT);
-DECLARE @ChiTiet TABLE (MaPhieu INT, MaSach INT, QuaHan BIT);
+CREATE TABLE DocGia32 (
+    MaDG INT NOT NULL
+);
 
-INSERT INTO @DocGia VALUES (1), (2), (3);
-INSERT INTO @Phieu VALUES
+ALTER TABLE DocGia32
+ADD CONSTRAINT PK_DocGia32
+PRIMARY KEY (MaDG);
+
+CREATE TABLE Phieu32 (
+    MaPhieu INT NOT NULL,
+    MaDG INT,
+    NgayMuon DATE,
+    DaTra BIT
+);
+
+ALTER TABLE Phieu32
+ADD CONSTRAINT PK_Phieu32
+PRIMARY KEY (MaPhieu);
+
+CREATE TABLE ChiTiet32 (
+    MaPhieu INT,
+    MaSach INT,
+    QuaHan BIT
+);
+
+INSERT INTO DocGia32 VALUES (1), (2), (3);
+INSERT INTO Phieu32 VALUES
     (1, 1, '20230102', 1), (2, 2, '20230202', 1), (3, 1, '20230210', 1),
     (4, 3, '20230210', 0), (5, 2, '20230101', 1), (6, 1, '20240107', 1);
-INSERT INTO @ChiTiet VALUES
+INSERT INTO ChiTiet32 VALUES
     (1, 10, 0), (2, 10, 1), (2, 20, 0), (3, 20, 0),
     (4, 10, 1), (5, 30, 0), (6, 10, 1);
 
 -- A1. Sách có trên phiếu đã trả của cả tháng 1 và tháng 2 năm 2023.
 SELECT ct.MaSach
-FROM @Phieu AS p
-JOIN @ChiTiet AS ct ON ct.MaPhieu = p.MaPhieu
+FROM Phieu32 AS p
+JOIN ChiTiet32 AS ct ON ct.MaPhieu = p.MaPhieu
 WHERE p.DaTra = 1 AND p.NgayMuon >= '20230101' AND p.NgayMuon < '20230201'
 INTERSECT
 SELECT ct.MaSach
-FROM @Phieu AS p
-JOIN @ChiTiet AS ct ON ct.MaPhieu = p.MaPhieu
+FROM Phieu32 AS p
+JOIN ChiTiet32 AS ct ON ct.MaPhieu = p.MaPhieu
 WHERE p.DaTra = 1 AND p.NgayMuon >= '20230201' AND p.NgayMuon < '20230301';
 -- A2. Gom theo sách và yêu cầu xuất hiện ở đúng hai tháng cần xét.
 SELECT ct.MaSach
-FROM @Phieu AS p
-JOIN @ChiTiet AS ct ON ct.MaPhieu = p.MaPhieu
+FROM Phieu32 AS p
+JOIN ChiTiet32 AS ct ON ct.MaPhieu = p.MaPhieu
 WHERE p.DaTra = 1 AND p.NgayMuon >= '20230101' AND p.NgayMuon < '20230301'
 GROUP BY ct.MaSach
 HAVING COUNT(DISTINCT MONTH(p.NgayMuon)) = 2;
@@ -56,39 +77,39 @@ HAVING COUNT(DISTINCT MONTH(p.NgayMuon)) = 2;
 
 -- B1. Có phiếu đã trả trong năm 2023 và không có sách quá hạn trong các phiếu đó.
 SELECT dg.MaDG
-FROM @DocGia AS dg
+FROM DocGia32 AS dg
 WHERE EXISTS (
     SELECT 1
-    FROM @Phieu AS p
+    FROM Phieu32 AS p
     WHERE p.MaDG = dg.MaDG AND p.DaTra = 1
       AND p.NgayMuon >= '20230101' AND p.NgayMuon < '20240101'
 )
 AND NOT EXISTS (
     SELECT 1
-    FROM @Phieu AS p
-    JOIN @ChiTiet AS ct ON ct.MaPhieu = p.MaPhieu
+    FROM Phieu32 AS p
+    JOIN ChiTiet32 AS ct ON ct.MaPhieu = p.MaPhieu
     WHERE p.MaDG = dg.MaDG AND p.DaTra = 1
       AND p.NgayMuon >= '20230101' AND p.NgayMuon < '20240101'
       AND ct.QuaHan = 1
 );
 -- B2. Lấy tập độc giả có phiếu đã trả, rồi trừ tập có chi tiết quá hạn.
 SELECT p.MaDG
-FROM @Phieu AS p
+FROM Phieu32 AS p
 WHERE p.DaTra = 1 AND p.NgayMuon >= '20230101' AND p.NgayMuon < '20240101'
 EXCEPT
 SELECT p.MaDG
-FROM @Phieu AS p
-JOIN @ChiTiet AS ct ON ct.MaPhieu = p.MaPhieu
+FROM Phieu32 AS p
+JOIN ChiTiet32 AS ct ON ct.MaPhieu = p.MaPhieu
 WHERE p.DaTra = 1 AND p.NgayMuon >= '20230101' AND p.NgayMuon < '20240101'
   AND ct.QuaHan = 1;
 
 -- B3. Lấy tập có phiếu đã trả và LEFT JOIN với tập vi phạm.
 SELECT DISTINCT p.MaDG
-FROM @Phieu AS p
+FROM Phieu32 AS p
 LEFT JOIN (
     SELECT p2.MaDG
-    FROM @Phieu AS p2
-    JOIN @ChiTiet AS ct ON ct.MaPhieu = p2.MaPhieu
+    FROM Phieu32 AS p2
+    JOIN ChiTiet32 AS ct ON ct.MaPhieu = p2.MaPhieu
     WHERE p2.DaTra = 1 AND p2.NgayMuon >= '20230101' AND p2.NgayMuon < '20240101'
       AND ct.QuaHan = 1
 ) AS loi ON loi.MaDG = p.MaDG
@@ -98,20 +119,20 @@ WHERE p.DaTra = 1 AND p.NgayMuon >= '20230101' AND p.NgayMuon < '20240101'
 
 -- C. Tìm độc giả từng mượn sách 10, đi qua hai tầng IN không tương quan.
 SELECT dg.MaDG
-FROM @DocGia AS dg
+FROM DocGia32 AS dg
 WHERE dg.MaDG IN (
     SELECT p.MaDG
-    FROM @Phieu AS p
+    FROM Phieu32 AS p
     WHERE p.MaPhieu IN (
-        SELECT ct.MaPhieu FROM @ChiTiet AS ct WHERE ct.MaSach = 10
+        SELECT ct.MaPhieu FROM ChiTiet32 AS ct WHERE ct.MaSach = 10
     )
 );
 
 -- Cách 2. Nối theo cùng đường khóa, rồi bỏ các mã lặp.
 SELECT DISTINCT dg.MaDG
-FROM @DocGia AS dg
-JOIN @Phieu AS p ON p.MaDG = dg.MaDG
-JOIN @ChiTiet AS ct ON ct.MaPhieu = p.MaPhieu
+FROM DocGia32 AS dg
+JOIN Phieu32 AS p ON p.MaDG = dg.MaDG
+JOIN ChiTiet32 AS ct ON ct.MaPhieu = p.MaPhieu
 WHERE ct.MaSach = 10;
 -- Hai cách trả về các độc giả 1, 2 và 3.
 ```
@@ -147,22 +168,33 @@ SELECT 10;        -- Hai dòng 10.
 `IN` diễn đạt tập mã, `EXISTS` kiểm tra sự tồn tại, còn `JOIN` ghép từng dòng nên cần `DISTINCT` để khử trùng. Ví dụ làm trên một tập riêng để có thể chạy cả khối độc lập.
 
 ```sql
-DECLARE @Nguoi TABLE (Ma INT PRIMARY KEY);
-DECLARE @Muon TABLE (MaNguoi INT, MaPhieu INT);
-INSERT INTO @Nguoi VALUES (1), (2), (3);
-INSERT INTO @Muon VALUES (1, 10), (1, 11), (2, 12);
+CREATE TABLE Nguoi32 (
+    Ma INT NOT NULL
+);
+
+ALTER TABLE Nguoi32
+ADD CONSTRAINT PK_Nguoi32
+PRIMARY KEY (Ma);
+
+CREATE TABLE Muon32 (
+    MaNguoi INT,
+    MaPhieu INT
+);
+
+INSERT INTO Nguoi32 VALUES (1), (2), (3);
+INSERT INTO Muon32 VALUES (1, 10), (1, 11), (2, 12);
 
 SELECT n.Ma
-FROM @Nguoi AS n
-WHERE n.Ma IN (SELECT m.MaNguoi FROM @Muon AS m);
+FROM Nguoi32 AS n
+WHERE n.Ma IN (SELECT m.MaNguoi FROM Muon32 AS m);
 
 SELECT n.Ma
-FROM @Nguoi AS n
-WHERE EXISTS (SELECT 1 FROM @Muon AS m WHERE m.MaNguoi = n.Ma);
+FROM Nguoi32 AS n
+WHERE EXISTS (SELECT 1 FROM Muon32 AS m WHERE m.MaNguoi = n.Ma);
 
 SELECT DISTINCT n.Ma
-FROM @Nguoi AS n
-JOIN @Muon AS m ON m.MaNguoi = n.Ma;
+FROM Nguoi32 AS n
+JOIN Muon32 AS m ON m.MaNguoi = n.Ma;
 -- Cả ba cách trả về mã 1 và 2.
 ```
 

@@ -2,7 +2,7 @@
 
 Nguồn bài tập · 2024_2025_HK1_DE THI THUC HANH.pdf
 
-Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. Dùng CSDL QLPT từ bài 01 để làm hai câu của đề.
+Trong CSDL luyện tập, chạy một lần các lệnh tạo bảng, thêm khóa (nếu có) và nhập dữ liệu mẫu. Sau đó có thể chạy lại từng truy vấn `SELECT`. Khi làm đề, chọn CSDL `QLPT` của bài 01.
 
 ## Từ khóa «với mỗi» yêu cầu giữ mọi đối tượng đủ điều kiện ở bảng cha
 
@@ -21,18 +21,35 @@ Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. 
 ## Ví dụ SQL
 
 ```sql
-DECLARE @DocGia TABLE (MaDG INT PRIMARY KEY, HoTen NVARCHAR(50));
-DECLARE @Phieu TABLE (MaPhieu INT PRIMARY KEY, MaDG INT, NgayMuon DATE, DaTra BIT);
+CREATE TABLE DocGia34 (
+    MaDG INT NOT NULL,
+    HoTen NVARCHAR(50)
+);
 
-INSERT INTO @DocGia VALUES (1, N'Lan'), (2, N'Minh'), (3, N'Hà');
-INSERT INTO @Phieu VALUES
+ALTER TABLE DocGia34
+ADD CONSTRAINT PK_DocGia34
+PRIMARY KEY (MaDG);
+
+CREATE TABLE Phieu34 (
+    MaPhieu INT NOT NULL,
+    MaDG INT,
+    NgayMuon DATE,
+    DaTra BIT
+);
+
+ALTER TABLE Phieu34
+ADD CONSTRAINT PK_Phieu34
+PRIMARY KEY (MaPhieu);
+
+INSERT INTO DocGia34 VALUES (1, N'Lan'), (2, N'Minh'), (3, N'Hà');
+INSERT INTO Phieu34 VALUES
     (1, 1, '20230101', 1), (2, 1, '20231231', 1),
     (3, 2, '20230201', 0), (4, 2, '20240101', 1);
 
 -- Cách 1. Với mỗi độc giả, LEFT JOIN rồi đếm phiếu đã trả trong năm 2023.
 SELECT dg.MaDG, dg.HoTen, COUNT(p.MaPhieu) AS SoPhieu
-FROM @DocGia AS dg
-LEFT JOIN @Phieu AS p
+FROM DocGia34 AS dg
+LEFT JOIN Phieu34 AS p
     ON p.MaDG = dg.MaDG
    AND p.DaTra = 1
    AND p.NgayMuon >= '20230101'
@@ -44,20 +61,20 @@ ORDER BY dg.MaDG;
 -- Cách 2. COUNT trong truy vấn con tương quan.
 SELECT dg.MaDG, dg.HoTen,
        (SELECT COUNT(*)
-        FROM @Phieu AS p
+        FROM Phieu34 AS p
         WHERE p.MaDG = dg.MaDG
           AND p.DaTra = 1
           AND p.NgayMuon >= '20230101'
           AND p.NgayMuon < '20240101') AS SoPhieu
-FROM @DocGia AS dg
+FROM DocGia34 AS dg
 ORDER BY dg.MaDG;
 
 -- Cách 3. Gom nhóm phiếu trước, rồi LEFT JOIN bảng kết quả với độc giả.
-SELECT dg.MaDG, dg.HoTen, COALESCE(t.SoPhieu, 0) AS SoPhieu
-FROM @DocGia AS dg
+SELECT dg.MaDG, dg.HoTen, ISNULL(t.SoPhieu, 0) AS SoPhieu
+FROM DocGia34 AS dg
 LEFT JOIN (
     SELECT p.MaDG, COUNT(*) AS SoPhieu
-    FROM @Phieu AS p
+    FROM Phieu34 AS p
     WHERE p.DaTra = 1
       AND p.NgayMuon >= '20230101'
       AND p.NgayMuon < '20240101'
@@ -79,15 +96,21 @@ ORDER BY dg.MaDG;
 | `GROUP BY Cot` | Lập một nhóm cho mỗi giá trị. Các cột chọn trực tiếp trong `SELECT` cũng cần có trong `GROUP BY`. |
 | `HAVING COUNT(*) >= 2` | Giữ những nhóm đã gom có từ hai dòng. Lọc dữ liệu đầu vào bằng `WHERE` trước khi gom. |
 
-Truy vấn con dùng như bảng trong `FROM` hoặc `JOIN` cần bí danh, ví dụ `) AS t`. Đặt tên cột tính toán trong truy vấn con để truy vấn ngoài tham chiếu được, như `t.SoPhieu`. Ở ví dụ trên, `COALESCE` đổi số đếm `NULL` của độc giả không có dòng khớp thành 0.
+Truy vấn con dùng như bảng trong `FROM` hoặc `JOIN` cần bí danh, ví dụ `) AS t`. Đặt tên cột tính toán trong truy vấn con để truy vấn ngoài tham chiếu được, như `t.SoPhieu`. Ở ví dụ trên, `ISNULL` đổi số đếm `NULL` của độc giả không có dòng khớp thành 0.
 
 ## CASE đơn giản và CASE tìm kiếm
 
 `CASE BieuThuc WHEN GiaTri THEN KetQua ... END` so sánh bằng. Dạng `CASE WHEN DieuKien THEN KetQua ... END` cho phép dùng khoảng, toán tử logic hoặc kiểm tra `NULL`. SQL Server chọn nhánh `WHEN` đúng đầu tiên. Khi thiếu `ELSE` và không có điều kiện đúng, kết quả là `NULL`. Chọn kiểu dữ liệu tương thích cho các nhánh.
 
 ```sql
-DECLARE @PhieuViDu TABLE (Ma INT, Ngay DATE, DaTra BIT, Phi INT);
-INSERT INTO @PhieuViDu VALUES
+CREATE TABLE PhieuViDu34 (
+    Ma INT,
+    Ngay DATE,
+    DaTra BIT,
+    Phi INT
+);
+
+INSERT INTO PhieuViDu34 VALUES
     (1, '20230101', 1, 10), (2, '20230201', 0, 25), (3, '20230301', 1, 20),
     (4, '20240101', 1, NULL);
 
@@ -95,7 +118,7 @@ INSERT INTO @PhieuViDu VALUES
 SELECT Ma,
        CASE DaTra WHEN 1 THEN N'Đã trả' ELSE N'Chưa trả' END AS Nhan1,
        CASE WHEN DaTra = 1 THEN N'Đã trả' ELSE N'Chưa trả' END AS Nhan2
-FROM @PhieuViDu
+FROM PhieuViDu34
 ORDER BY CASE WHEN DaTra = 0 THEN 0 ELSE 1 END, Ma;
 
 -- Hai cách đếm các phiếu đã trả theo năm và lọc nhóm có ít nhất hai phiếu.
@@ -103,7 +126,7 @@ SELECT YEAR(p.Ngay) AS Nam,
        SUM(CASE WHEN p.DaTra = 1 THEN 1 ELSE 0 END) AS SoDaTra1,
        COUNT(CASE WHEN p.DaTra = 1 THEN 1 END) AS SoDaTra2,
        AVG(p.Phi * 1.0) AS PhiTB
-FROM @PhieuViDu AS p
+FROM PhieuViDu34 AS p
 GROUP BY YEAR(p.Ngay)
 HAVING SUM(CASE WHEN p.DaTra = 1 THEN 1 ELSE 0 END) >= 2;
 -- Riêng năm 2023 đạt ngưỡng. Hai số đếm cùng bằng 2.
@@ -111,7 +134,7 @@ HAVING SUM(CASE WHEN p.DaTra = 1 THEN 1 ELSE 0 END) >= 2;
 -- Có thể dùng cùng biểu thức CASE ở SELECT và GROUP BY.
 SELECT CASE DaTra WHEN 1 THEN N'Đã trả' ELSE N'Chưa trả' END AS Nhan,
        COUNT(*) AS SoPhieu
-FROM @PhieuViDu
+FROM PhieuViDu34
 GROUP BY CASE DaTra WHEN 1 THEN N'Đã trả' ELSE N'Chưa trả' END;
 ```
 

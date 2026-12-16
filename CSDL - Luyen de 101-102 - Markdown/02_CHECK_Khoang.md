@@ -2,53 +2,46 @@
 
 Nguồn bài tập · 2024_2025_HK1_DE THI THUC HANH.pdf
 
-Dùng SQL Server / SSMS. Bôi đen phần bạn muốn chạy, rồi nhấn F5. Dùng CSDL QLPT từ bài 01 để làm hai câu của đề.
+**Khi làm đề, bắt đầu từ bước 2** vì bạn đã tạo bảng ở câu 1. Ở đề 101, kiểm tra `PHONGTRO.DienTich`. Ở đề 102, kiểm tra `PHONGTRO.GiaPT`.
 
-## Khi đề nói «từ a đến b»
+## Bước 1 · Tạo bảng mẫu để thử
 
-1. Xác định cột bị ràng buộc và bảng chứa cột. Quy tắc áp dụng trên từng
-   dòng nên có thể khai báo bằng CHECK.
-2. CHECK (Cot BETWEEN a AND b) nhận cả a lẫn b. Dạng tương đương là
-   CHECK (Cot >= a AND Cot <= b). Đọc kỹ nếu đề dùng «trên» hoặc «dưới».
-3. Có thể viết CHECK trong CREATE TABLE. Nếu bảng đã tạo ở bài 01, dùng
-   ALTER TABLE ... ADD CONSTRAINT <tên> CHECK (...).
-4. Khi biểu thức là UNKNOWN vì NULL, một CHECK thông thường vẫn chấp nhận
-   dòng. Nếu cột bắt buộc có giá trị, khai báo NOT NULL hoặc kiểm tra
-   IS NOT NULL ngay trong biểu thức.
-5. Khi thêm CHECK vào bảng đang có dữ liệu, SQL Server kiểm tra dữ liệu
-   hiện có theo mặc định. Nếu lỗi, tìm các dòng vượt biên trước khi thử lại.
-
-## Ví dụ SQL
+Ví dụ kho hàng cho phép số lượng từ 1 đến 20. `BETWEEN` lấy cả hai cận, tương đương với `SoLuong >= 1 AND SoLuong <= 20`.
 
 ```sql
-DECLARE @Kho TABLE (SoLuong INT NOT NULL CHECK (SoLuong BETWEEN 1 AND 20));
-
-INSERT INTO @Kho (SoLuong) VALUES (1), (12), (20);
-SELECT SoLuong FROM @Kho;  -- Ba giá trị đều hợp lệ.
-
--- Chạy lại cả ví dụ với một lệnh dưới đây để thấy lỗi ở ngoài khoảng.
--- INSERT INTO @Kho (SoLuong) VALUES (0);
--- INSERT INTO @Kho (SoLuong) VALUES (21);
-
--- Cú pháp thêm sau khi dbo.KhoDemo đã tồn tại.
--- ALTER TABLE dbo.KhoDemo
--- ADD CONSTRAINT CK_KhoDemo_SoLuong CHECK (SoLuong BETWEEN 1 AND 20);
-```
-
-## Cách 2 · Viết hai điều kiện so sánh
-
-Mẫu này nhận đúng cùng tập giá trị với `BETWEEN 1 AND 20`.
-
-```sql
-DECLARE @KhoHaiCan TABLE (
-    SoLuong INT NOT NULL CHECK (SoLuong >= 1 AND SoLuong <= 20)
+CREATE TABLE KhoDemo (
+    SoLuong INT NOT NULL
 );
-
-INSERT INTO @KhoHaiCan (SoLuong) VALUES (1), (12), (20);
-SELECT SoLuong FROM @KhoHaiCan;
 ```
 
-Với khoảng loại cận trên, dùng `Cot >= DauKy AND Cot < CuoiKy`. Mẫu này đặc biệt hữu ích khi cột ngày còn lưu cả giờ. Xem ví dụ lọc ngày ở [bài 3.1](05_JOIN_va_loc.md).
+## Bước 2 · Thêm ràng buộc vào bảng đã có
+
+```sql
+ALTER TABLE KhoDemo
+ADD CONSTRAINT CK_KhoDemo_SoLuong
+CHECK (SoLuong BETWEEN 1 AND 20);
+```
+
+- `ALTER TABLE` chỉ ra bảng cần sửa.
+- `ADD CONSTRAINT` đặt tên cho ràng buộc. Ở đây, `CK_KhoDemo_SoLuong` là tên mình chọn.
+- `CHECK` chứa điều kiện mỗi dòng phải thỏa khi thêm hoặc sửa dữ liệu.
+
+Bảng mẫu đã khai báo `NOT NULL`. Nếu cột trong đề cho phép `NULL` và yêu cầu bắt buộc có giá trị, thêm `SoLuong IS NOT NULL AND` trước điều kiện trong `CHECK`, thay `SoLuong` bằng tên cột của đề.
+
+## Bước 3 · Thử dữ liệu
+
+Chạy khối sau một lần trong CSDL luyện tập. Cả ba giá trị đều hợp lệ.
+
+```sql
+INSERT INTO KhoDemo (SoLuong) VALUES (1), (12), (20);
+SELECT SoLuong FROM KhoDemo;
+```
+
+Chạy riêng lệnh sau. SQL Server sẽ từ chối giá trị `21` vì vi phạm ràng buộc.
+
+```sql
+INSERT INTO KhoDemo (SoLuong) VALUES (21);
+```
 
 ## Tự kiểm trước khi gửi
 

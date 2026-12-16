@@ -70,5 +70,7 @@ Nguồn đề và slide gốc nằm trong `C:/Users/phuoc/Downloads`. PDF đề 
 
 ## Điểm tiếp tục
 
+- **16/12/2026, đề 101 và 102, câu 1–3.5.** Người học xác nhận chỉ học cách thêm ràng buộc bằng `ALTER TABLE ... ADD CONSTRAINT`. Đã sửa 9 bài Markdown, dùng mẫu này cho khóa chính, khóa ngoại và CHECK, dùng CREATE TRIGGER ở câu 2.3, thay biến bảng bằng bảng mẫu và viết lại câu 3.5 bằng ALL hoặc TOP 1 WITH TIES. Đã đối chiếu nguyên văn 18 câu với bản trước, kiểm tra cú pháp bằng ScriptDom và thử logic CHECK cùng ví dụ 3.5 sau khi chuyển sang SQLite. Chưa chạy trực tiếp trên SQL Server. Khi ôn lại, tự viết đủ ba dòng ALTER TABLE, ADD CONSTRAINT, CHECK ở câu 2.1 và 2.2 trước khi tiếp tục câu 2.3. Mốc xác nhận vẫn là câu 2.2 đề 101.
+
 Ôn câu 2.3 theo mẫu slide 20. Từ `INSERTED`, nối `DICHVU` lấy đơn giá, dùng `IF EXISTS` tìm thành tiền lệch, rồi giải thích vì sao cập nhật theo cả `MaPTT` và `MaDV`. Thử một lệnh thêm nhiều dòng có một dòng sai ở đề 101. Sau đó chuyển sang `AFTER UPDATE` cho đề 102 và kiểm tra khi thay đổi chỉ số mà giữ nguyên thành tiền.
 
