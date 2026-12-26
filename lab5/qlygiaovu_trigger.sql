@@ -1,4 +1,4 @@
--- Câu 9. Lớp trưởng phải là học viên của lớp đó.
+-- Câu 9
 CREATE TRIGGER TR_LOP_LopTruong
 ON LOP
 AFTER INSERT, UPDATE
@@ -40,7 +40,7 @@ BEGIN
 END
 GO
 
--- Câu 10. Trưởng khoa thuộc khoa đó và có học vị TS hoặc PTS.
+-- Câu 10
 CREATE TRIGGER TR_KHOA_TruongKhoa
 ON KHOA
 AFTER INSERT, UPDATE
@@ -88,7 +88,8 @@ BEGIN
 END
 GO
 
--- Câu 15 và câu 22. Lớp phải học xong môn trước ngày học viên thi.
+-- Câu 15
+-- Câu 22
 CREATE TRIGGER TR_KQ_DaHocXong
 ON KETQUATHI
 AFTER INSERT, UPDATE
@@ -165,7 +166,7 @@ BEGIN
 END
 GO
 
--- Câu 16. Mỗi lớp học tối đa 3 môn trong một học kỳ của một năm học.
+-- Câu 16
 CREATE TRIGGER TR_GD_ToiDaBaMon
 ON GIANGDAY
 AFTER INSERT, UPDATE
@@ -188,7 +189,7 @@ BEGIN
 END
 GO
 
--- Câu 17. Sĩ số lớp bằng số học viên đang thuộc lớp.
+-- Câu 17
 CREATE TRIGGER TR_HV_SiSo
 ON HOCVIEN
 AFTER INSERT, UPDATE, DELETE
@@ -238,7 +239,7 @@ BEGIN
 END
 GO
 
--- Câu 18. Cấm (A, A) và cấm có đồng thời (A, B) với (B, A).
+-- Câu 18
 CREATE TRIGGER TR_DK_CapMonHoc
 ON DIEUKIEN
 AFTER INSERT, UPDATE
@@ -261,7 +262,7 @@ BEGIN
 END
 GO
 
--- Câu 19. Cùng học vị, học hàm, hệ số thì phải có cùng mức lương.
+-- Câu 19
 CREATE TRIGGER TR_GV_MucLuong
 ON GIAOVIEN
 AFTER INSERT, UPDATE
@@ -285,7 +286,7 @@ BEGIN
 END
 GO
 
--- Câu 20. Thi lại khi lần thi liền trước tồn tại và có điểm dưới 5.
+-- Câu 20
 CREATE TRIGGER TR_KQ_DiemThiLai
 ON KETQUATHI
 AFTER INSERT, UPDATE, DELETE
@@ -316,7 +317,7 @@ BEGIN
 END
 GO
 
--- Câu 21. Cùng học viên, cùng môn, lần thi sau phải có ngày thi lớn hơn.
+-- Câu 21
 CREATE TRIGGER TR_KQ_ThuTuNgayThi
 ON KETQUATHI
 AFTER INSERT, UPDATE
@@ -339,9 +340,7 @@ BEGIN
 END
 GO
 
--- Câu 22 dùng chung bộ trigger với câu 15 ở trên.
-
--- Câu 23. Lớp phải học xong từng môn tiên quyết trước khi học môn sau.
+-- Câu 23
 CREATE TRIGGER TR_GD_MonHocTruoc
 ON GIANGDAY
 AFTER INSERT, UPDATE, DELETE
@@ -401,7 +400,7 @@ BEGIN
 END
 GO
 
--- Câu 24. Giáo viên chỉ dạy những môn thuộc khoa mình.
+-- Câu 24
 CREATE TRIGGER TR_GD_GiaoVienCungKhoa
 ON GIANGDAY
 AFTER INSERT, UPDATE

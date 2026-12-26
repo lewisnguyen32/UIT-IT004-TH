@@ -1,9 +1,7 @@
--- Câu 2.3. Chạy riêng từng đề trên các bảng của đề đó.
--- Đề 101 và 201 đều xử lý INSERT trên CHITIETTTDV.
 USE QLPT;
 GO
 
--- Đề 101. Tính thành tiền khi thêm chi tiết sử dụng dịch vụ.
+-- Đề 101
 CREATE TRIGGER TR_De101_ThanhTien
 ON CHITIETTTDV
 AFTER INSERT
@@ -29,7 +27,7 @@ BEGIN
 END
 GO
 
--- Đề 102. Tính thành tiền khi sửa chi tiết sử dụng dịch vụ.
+-- Đề 102
 CREATE TRIGGER TR_De102_ThanhTien
 ON CHITIETTTDV
 AFTER UPDATE
@@ -55,7 +53,7 @@ BEGIN
 END
 GO
 
--- Đề 201. Tính tổng tiền dịch vụ khi thêm chi tiết sử dụng dịch vụ.
+-- Đề 201
 CREATE TRIGGER TR_De201_SoTienDichVu
 ON CHITIETTTDV
 AFTER INSERT
@@ -86,7 +84,7 @@ BEGIN
 END
 GO
 
--- Đề 202. Tính tổng tiền dịch vụ khi xóa chi tiết sử dụng dịch vụ.
+-- Đề 202
 CREATE TRIGGER TR_De202_SoTienDichVu
 ON CHITIETTTDV
 AFTER DELETE
@@ -120,7 +118,7 @@ GO
 USE QLKB;
 GO
 
--- Đề 301. Tính trị giá đơn thuốc khi thêm chi tiết đơn thuốc.
+-- Đề 301
 CREATE TRIGGER TR_De301_TriGiaDonThuoc
 ON CHITIETDT
 AFTER INSERT
@@ -151,7 +149,7 @@ BEGIN
 END
 GO
 
--- Đề 302. Tính trị giá đơn thuốc khi xóa chi tiết đơn thuốc.
+-- Đề 302
 CREATE TRIGGER TR_De302_TriGiaDonThuoc
 ON CHITIETDT
 AFTER DELETE

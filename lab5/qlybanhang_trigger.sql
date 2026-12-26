@@ -1,4 +1,4 @@
--- Câu 11. Ngày mua hàng của khách thành viên phải từ ngày đăng ký.
+-- Câu 11
 CREATE TRIGGER TR_HD_NgayDangKy
 ON HOADON
 AFTER INSERT, UPDATE
@@ -37,7 +37,7 @@ BEGIN
 END
 GO
 
--- Câu 12. Ngày bán hàng phải từ ngày nhân viên vào làm.
+-- Câu 12
 CREATE TRIGGER TR_HD_NgayVaoLam
 ON HOADON
 AFTER INSERT, UPDATE
@@ -76,7 +76,7 @@ BEGIN
 END
 GO
 
--- Câu 13. Mỗi hóa đơn phải có ít nhất một chi tiết.
+-- Câu 13
 CREATE TRIGGER TR_HD_CanhBaoChiTiet
 ON HOADON
 AFTER INSERT
@@ -120,7 +120,7 @@ BEGIN
 END
 GO
 
--- Câu 14. Trị giá hóa đơn bằng tổng số lượng nhân với giá bán.
+-- Câu 14
 CREATE TRIGGER TR_CTHD_TriGia
 ON CTHD
 AFTER INSERT, UPDATE, DELETE
@@ -206,7 +206,7 @@ BEGIN
 END
 GO
 
--- Câu 15. Doanh số khách hàng bằng tổng trị giá hóa đơn của khách đó.
+-- Câu 15
 CREATE TRIGGER TR_HD_DoanhSo
 ON HOADON
 AFTER INSERT, UPDATE, DELETE
